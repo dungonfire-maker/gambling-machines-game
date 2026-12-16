@@ -643,6 +643,99 @@
   @media (max-width:760px){ .stats-grid{grid-template-columns:repeat(4,1fr)} .deal-clock{margin-left:0} }
   @media (max-width:520px){ .stats-grid{grid-template-columns:repeat(3,1fr)} .deal-group.double{flex:1} }
 
+  /* ---------- gift code redeem ---------- */
+  .gift-code{
+    margin-top:16px;background:var(--panel);border:2px dashed var(--gold2);border-radius:18px;
+    padding:14px 16px;box-shadow:var(--shadow);
+    display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;
+  }
+  .gift-code h2{margin:0;font-size:15px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+  .gift-code p{margin:0;color:var(--muted);font-size:14px;font-weight:600;flex:1 1 220px}
+  .gift-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .gift-input{
+    font:inherit;font-weight:800;font-size:16px;letter-spacing:.08em;text-transform:uppercase;
+    padding:11px 14px;border-radius:12px;border:2px solid var(--line);
+    background:var(--bg);color:var(--ink);min-height:48px;width:190px;max-width:100%;
+  }
+  .gift-msg{flex:1 1 100%;margin:0;font-weight:800;font-size:14.5px}
+  .gift-msg:empty{display:none}
+  .gift-msg.ok{color:#159947}
+  .gift-msg.err{color:var(--red)}
+  @media (prefers-color-scheme: dark){ .gift-msg.ok{color:#4ade80} }
+
+  /* ---------- admin panel (owner only) ---------- */
+  #adminBtn{
+    background:linear-gradient(180deg,#3b1220,#200a13);color:var(--gold);
+    border:2px solid var(--gold2);box-shadow:none;
+  }
+  #adminBtn[hidden]{display:none}
+  .admin-overlay{
+    position:fixed;inset:0;z-index:70;background:rgba(4,18,10,.78);
+    display:flex;align-items:center;justify-content:center;padding:14px;
+    padding-bottom:max(14px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .admin-overlay[hidden]{display:none}
+  .admin-panel{
+    background:linear-gradient(180deg,#1a2733,#101820);color:#f3ecd2;
+    border:3px solid var(--gold2);border-radius:20px;max-width:640px;width:100%;
+    max-height:92vh;overflow:auto;padding:20px 20px 24px;
+    box-shadow:0 30px 60px rgba(0,0,0,.6);animation:sheetIn .25s ease both;
+  }
+  .admin-panel h2{
+    font-family:"Limelight",serif;font-weight:400;margin:0 0 2px;font-size:30px;color:var(--gold);
+  }
+  .admin-panel .admin-sub{margin:0 0 6px;color:#c9d6c2;font-weight:700;font-size:14px}
+  .admin-sec{border-top:2px solid rgba(245,197,66,.35);margin-top:18px;padding-top:14px}
+  .admin-sec h3{margin:0 0 6px;font-size:14px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+  .admin-sec p{margin:0 0 10px;color:#c9d6c2;font-weight:600;font-size:14px;line-height:1.5}
+  .admin-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+  .admin-input,.admin-select{
+    font:inherit;font-weight:800;font-size:16px;padding:11px 14px;border-radius:12px;
+    border:2px solid #3d5a45;background:#0b141c;color:#fff6d8;min-height:48px;max-width:100%;
+  }
+  .admin-input{width:170px}
+  .admin-input.code{text-transform:uppercase;letter-spacing:.08em}
+  .admin-select{flex:1 1 220px}
+  .admin-msg{font-weight:800;font-size:14.5px;margin:8px 0 0;white-space:pre-wrap;word-break:break-word}
+  .admin-msg:empty{display:none}
+  .admin-msg.ok{color:#4ade80}
+  .admin-msg.err{color:#f87171}
+  .admin-slider-row{
+    display:grid;grid-template-columns:150px 1fr 74px;gap:10px;align-items:center;
+    padding:7px 0;border-bottom:1px solid rgba(255,246,216,.12);
+  }
+  .admin-slider-row .gname{font-weight:800;font-size:14.5px}
+  .admin-slider-row .gval{font-weight:900;font-variant-numeric:tabular-nums;text-align:right;color:var(--gold);font-size:14.5px}
+  .admin-slider-row input[type="range"]{width:100%;accent-color:var(--gold2);min-height:32px}
+  .admin-game-head{
+    display:grid;grid-template-columns:150px 1fr 74px;gap:10px;
+    font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#9db8a6;
+    padding:10px 0 2px;
+  }
+  .admin-game-head span:last-child{text-align:right}
+  @media (max-width:520px){
+    .admin-slider-row,.admin-game-head{grid-template-columns:104px 1fr 62px;gap:7px}
+    .admin-slider-row .gname{font-size:13px}
+    .admin-input{width:140px}
+  }
+  .admin-code-list{list-style:none;margin:10px 0 0;padding:0}
+  .admin-code-list li{
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+    padding:9px 0;border-bottom:1px solid rgba(255,246,216,.12);font-weight:700;font-size:14.5px;
+  }
+  .admin-code-list .ccode{font-weight:900;letter-spacing:.08em;color:var(--gold)}
+  .admin-code-list .spacer{flex:1}
+  .admin-small-btn{
+    font:inherit;font-weight:800;font-size:13px;cursor:pointer;border-radius:999px;
+    padding:8px 14px;min-height:38px;background:transparent;color:#f3ecd2;
+    border:2px solid #3d5a45;
+  }
+  .admin-close-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .admin-note{
+    background:rgba(245,197,66,.12);border:1.5px solid rgba(245,197,66,.45);
+    border-radius:12px;padding:10px 13px;color:#f3ecd2;font-weight:700;font-size:13.5px;line-height:1.5;
+  }
+
   footer{margin-top:22px;text-align:center;color:var(--muted);font-weight:700;font-size:13.5px}
   .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
   .confetti i{position:absolute;top:-16px;width:10px;height:16px;border-radius:2px;animation:fall 2.4s ease-in forwards}
@@ -684,6 +777,7 @@
     <button class="btn ghost" id="jumpJobs">Jobs</button>
     <button class="btn ghost" id="jumpGames">Jump to games</button>
     <button class="btn ghost" id="soundBtn" aria-pressed="true">Sound on</button>
+    <button class="btn ghost" id="adminBtn" type="button" hidden>Admin</button>
   </section>
 
   <section class="deal" id="dealSection" aria-label="Special deal this hour">
@@ -794,6 +888,18 @@
       <ol class="board-list" id="boardList"></ol>
       <p class="board-status" id="boardStatus" aria-live="polite">Loading leaderboard&hellip;</p>
     </div>
+  </section>
+
+  <section class="gift-code" aria-label="Redeem a gift code">
+    <h2>Gift code</h2>
+    <p>Got a code? Type it in for free chips and XP. Each code works once per player.</p>
+    <div class="gift-row">
+      <input class="gift-input" id="giftInput" type="text" placeholder="ENTER CODE"
+             autocomplete="off" autocapitalize="characters" spellcheck="false"
+             aria-label="Gift code">
+      <button class="btn green" id="giftRedeemBtn" type="button">Redeem</button>
+    </div>
+    <p class="gift-msg" id="giftMsg" aria-live="polite"></p>
   </section>
 
   <section class="chip-rack" aria-label="Pick your chip">
@@ -1139,6 +1245,133 @@
     </div>
   </div>
 </div>
+<div class="admin-overlay" id="adminOverlay" hidden>
+  <div class="admin-panel" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <h2 id="adminTitle">Admin Panel</h2>
+    <p class="admin-sub" id="adminSub">Owner only.</p>
+
+    <!-- Lock / first-time code setup -->
+    <div id="adminLockBox">
+      <div class="admin-sec">
+        <h3 id="adminLockHead">Enter your admin code</h3>
+        <p id="adminLockText">Type your code to unlock the controls.</p>
+        <div class="admin-row">
+          <input class="admin-input code" id="adminCodeInput" type="password"
+                 placeholder="Admin code" autocomplete="off" aria-label="Admin code">
+          <input class="admin-input code" id="adminCodeConfirm" type="password"
+                 placeholder="Type it again" autocomplete="off" aria-label="Confirm admin code" hidden>
+          <button class="btn" id="adminUnlockBtn" type="button">Unlock</button>
+        </div>
+        <p class="admin-msg" id="adminLockMsg" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <!-- Unlocked controls -->
+    <div id="adminMainBox" hidden>
+      <div class="admin-sec">
+        <h3>Give chips to me</h3>
+        <p>Add chips to your own balance. They save right away. Use a minus number to take chips away.</p>
+        <div class="admin-row">
+          <input class="admin-input" id="adminSelfAmt" type="number" inputmode="numeric"
+                 placeholder="Amount" aria-label="Chips to give yourself">
+          <button class="btn green" id="adminSelfBtn" type="button">Give to me</button>
+        </div>
+        <div class="admin-row">
+          <button class="admin-small-btn" type="button" data-self-give="1000">+1,000</button>
+          <button class="admin-small-btn" type="button" data-self-give="10000">+10,000</button>
+          <button class="admin-small-btn" type="button" data-self-give="100000">+100,000</button>
+          <button class="admin-small-btn" type="button" data-self-give="1000000">+1,000,000</button>
+        </div>
+        <p class="admin-msg" id="adminSelfMsg" aria-live="polite"></p>
+      </div>
+
+      <div class="admin-sec">
+        <h3>Give chips to a player</h3>
+        <p>Pick a player from the leaderboard and send chips to their saved balance.
+           Best when they are not playing right now &mdash; if their game is open it auto-saves
+           and can overwrite the gift. They will see it next time they sign in.</p>
+        <div class="admin-row">
+          <select class="admin-select" id="adminPlayerSelect" aria-label="Pick a player"></select>
+          <button class="admin-small-btn" id="adminPlayerRefresh" type="button">Refresh list</button>
+        </div>
+        <div class="admin-row">
+          <input class="admin-input" id="adminPlayerAmt" type="number" inputmode="numeric"
+                 placeholder="Amount" aria-label="Chips to give the player">
+          <button class="btn green" id="adminPlayerBtn" type="button">Send chips</button>
+        </div>
+        <p class="admin-msg" id="adminPlayerMsg" aria-live="polite"></p>
+      </div>
+
+      <div class="admin-sec">
+        <h3>Gift codes</h3>
+        <p>Make a code players type into the Gift code box for free chips and XP.
+           Each player can use a code once.</p>
+        <p class="admin-note">Heads up: codes you create here work on <b>this device only</b> for now.
+           The built-in codes work for everyone. Making your own codes work on every
+           player&rsquo;s device needs a gift-codes table in Supabase &mdash; ask Muse to add it.</p>
+        <div class="admin-row">
+          <input class="admin-input code" id="adminGiftCode" type="text" placeholder="CODE"
+                 autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="New gift code">
+          <input class="admin-input" id="adminGiftChips" type="number" inputmode="numeric" min="0"
+                 placeholder="Chips" aria-label="Chips the code gives">
+          <input class="admin-input" id="adminGiftXp" type="number" inputmode="numeric" min="0"
+                 placeholder="XP" aria-label="XP the code gives">
+          <button class="btn" id="adminGiftBtn" type="button">Create code</button>
+        </div>
+        <p class="admin-msg" id="adminGiftMsg" aria-live="polite"></p>
+        <ul class="admin-code-list" id="adminGiftList"></ul>
+      </div>
+
+      <div class="admin-sec">
+        <h3>Control the chances</h3>
+        <p><b>Luck</b> changes win chance: at +50%, half of losing plays turn into a win
+           that pays double your bet. At &minus;50%, half of winning plays get cancelled.
+           <b>Payout</b> multiplies what wins pay. Game sliders add on top of the big sliders.
+           Changes apply right away.</p>
+        <p class="admin-note">Chance settings work on <b>this device / browser only</b>.
+           Other players&rsquo; games do not change &mdash; that would need a server setting in Supabase.</p>
+        <div class="admin-game-head"><span>All games</span><span>Slider</span><span>Setting</span></div>
+        <div class="admin-slider-row">
+          <span class="gname">Luck (win chance)</span>
+          <input type="range" id="adminGlobalLuck" min="-90" max="90" step="5" value="0" aria-label="Luck for all games">
+          <span class="gval" id="adminGlobalLuckVal">Normal</span>
+        </div>
+        <div class="admin-slider-row">
+          <span class="gname">Payout</span>
+          <input type="range" id="adminGlobalPay" min="0.5" max="5" step="0.25" value="1" aria-label="Payout multiplier for all games">
+          <span class="gval" id="adminGlobalPayVal">1&times;</span>
+        </div>
+        <div class="admin-game-head"><span>Each game (luck)</span><span>Slider</span><span>Setting</span></div>
+        <div id="adminGameLuckRows"></div>
+        <div class="admin-game-head"><span>Each game (payout)</span><span>Slider</span><span>Setting</span></div>
+        <div id="adminGamePayRows"></div>
+        <div class="admin-row" style="margin-top:14px">
+          <button class="btn red" id="adminResetChances" type="button">Reset all chances to normal</button>
+        </div>
+        <p class="admin-msg" id="adminChanceMsg" aria-live="polite"></p>
+      </div>
+
+      <div class="admin-sec">
+        <h3>Admin code</h3>
+        <p>Change your code here. Only a scrambled hash of it is stored on this device &mdash;
+           the code itself is never saved or shown.</p>
+        <div class="admin-row">
+          <input class="admin-input code" id="adminNewCode" type="password" placeholder="New code"
+                 autocomplete="off" aria-label="New admin code">
+          <input class="admin-input code" id="adminNewCode2" type="password" placeholder="Type it again"
+                 autocomplete="off" aria-label="Confirm new admin code">
+          <button class="btn" id="adminChangeCodeBtn" type="button">Change code</button>
+        </div>
+        <p class="admin-msg" id="adminCodeMsg" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="admin-close-row">
+      <button class="btn ghost" id="adminLockBtn" type="button" hidden>Lock panel</button>
+      <button class="btn" id="adminCloseBtn" type="button">Close</button>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="confetti" id="confetti" aria-hidden="true"></div>
 
@@ -1239,6 +1472,68 @@
            boost === 1.25 ? "1.25\u00d7" : "";
   }
 
+  /* ---------- admin chance settings (owner panel, this device) ----------
+     Luck: +N means N% of losing plays become a win paying 2x the
+     stake; -N means N% of winning plays are cancelled to 0.
+     Payout: multiplies winning payouts. Per-game sliders add on top
+     of the global sliders. Stored on this device only; defaults are
+     normal chances, so other players are never affected. Applied in
+     award() and collect(), the two payout funnels for all 20 games. */
+  var ADMIN_CFG_KEY = "gambling-machines-admin-chances-v1";
+  var adminCfg = { luck:0, pay:1, games:{} };
+  function loadAdminCfg(){
+    try{
+      var raw = storageGet(ADMIN_CFG_KEY);
+      var d = raw ? JSON.parse(raw) : null;
+      if(d && typeof d === "object"){
+        if(isFinite(d.luck)) adminCfg.luck = Math.max(-90, Math.min(90, +d.luck));
+        if(isFinite(d.pay)) adminCfg.pay = Math.max(0.5, Math.min(5, +d.pay));
+        if(d.games && typeof d.games === "object") adminCfg.games = d.games;
+      }
+    }catch(e){ /* defaults stay normal */ }
+  }
+  function saveAdminCfg(){
+    try{ storageSet(ADMIN_CFG_KEY, JSON.stringify(adminCfg)); }catch(e){ /* private mode */ }
+  }
+  loadAdminCfg();
+  function adminGameCfg(gameId){
+    var g = adminCfg.games[gameId] || {};
+    return { luck: isFinite(g.luck) ? +g.luck : 0,
+             pay: isFinite(g.pay) && +g.pay > 0 ? +g.pay : 1 };
+  }
+  function adminChancesActive(){
+    if(adminCfg.luck !== 0 || adminCfg.pay !== 1) return true;
+    for(var id in adminCfg.games){
+      var g = adminGameCfg(id);
+      if(g.luck !== 0 || g.pay !== 1) return true;
+    }
+    return false;
+  }
+  /* Adjust one play's payout. stake = chips risked, payout = what the
+     game decided to pay. Pushes (payout == stake) are left alone. */
+  function adminAdjustPayout(stake, payout, msgId){
+    stake = Math.round(stake || 0); payout = Math.round(payout || 0);
+    if(!stake || !adminChancesActive()) return { payout:payout, note:"" };
+    var gameId = String(msgId || "").replace(/^msg-/, "");
+    var g = adminGameCfg(gameId);
+    var luck = Math.max(-95, Math.min(95, adminCfg.luck + g.luck));
+    var payMult = Math.max(0.1, Math.min(10, adminCfg.pay * g.pay));
+    if(payout > stake){ /* a win */
+      if(luck < 0 && Math.random() * 100 < -luck)
+        return { payout:0, note:" Admin bad luck — the win was cancelled!" };
+      if(payMult !== 1) payout = Math.round(payout * payMult);
+      return { payout:payout, note:"" };
+    }
+    if(payout < stake){ /* a loss (or partial return) */
+      if(luck > 0 && Math.random() * 100 < luck){
+        payout = Math.max(payout, stake * 2);
+        if(payMult !== 1) payout = Math.round(payout * payMult);
+        return { payout:payout, note:" Lucky save — admin luck turned it into a win!" };
+      }
+    }
+    return { payout:payout, note:"" };
+  }
+
   /* ---------- sound ---------- */
   var audioCtx = null;
   function beep(freq, dur, delay, type){
@@ -1303,6 +1598,10 @@
     var effMult = mult * boost;
     var payout = Math.round(bet * effMult);
     if(boost > 1) label += " Special deal " + dealLabel(boost) + " pay!";
+    var adm = adminAdjustPayout(bet, payout, msgId); /* admin chances */
+    payout = adm.payout;
+    if(adm.note) label += adm.note;
+    effMult = bet ? payout / bet : effMult;
     balance += payout; lastWin = payout;
     noteBigWin(payout);
     updateBank();
@@ -1331,7 +1630,8 @@
 
   /* ---------- level, XP, streaks, stats, achievements ---------- */
   var profile = { xp:0, played:0, wins:0, losses:0, streak:0, bestStreak:0,
-                  wagered:0, won:0, dailyDate:"", ach:{}, games:{}, history:[] };
+                  wagered:0, won:0, dailyDate:"", ach:{}, games:{}, history:[],
+                  codes:[] }; /* hashes of gift codes already redeemed */
   var GAME_NAMES = {
     "msg-slots":"Slots","msg-roulette":"Roulette","msg-blackjack":"Blackjack",
     "msg-plinko":"Plinko","msg-wheel":"Prize Wheel","msg-dice":"Dice",
@@ -1532,7 +1832,8 @@
     return { xp:profile.xp, played:profile.played, wins:profile.wins,
       losses:profile.losses, streak:profile.streak, bestStreak:profile.bestStreak,
       wagered:profile.wagered, won:profile.won, dailyDate:profile.dailyDate,
-      ach:profile.ach, games:profile.games, history:profile.history };
+      ach:profile.ach, games:profile.games, history:profile.history,
+      codes:profile.codes };
   }
   function applyProfile(d){
     if(!d || typeof d !== "object") return;
@@ -1543,6 +1844,14 @@
     if(d.ach && typeof d.ach === "object") profile.ach = d.ach;
     if(d.games && typeof d.games === "object") profile.games = d.games;
     if(Array.isArray(d.history)) profile.history = d.history.slice(0, 6);
+    if(Array.isArray(d.codes)){
+      /* Merge, never replace: a code redeemed as guest or signed in
+         stays redeemed either way. */
+      d.codes.forEach(function(c){
+        if(typeof c === "string" && profile.codes.indexOf(c) < 0)
+          profile.codes.push(c);
+      });
+    }
     renderProfile();
   }
   renderProfile();
@@ -2602,12 +2911,16 @@
       amount = Math.round(amount * boost);
       label += " Special deal " + dealLabel(boost) + " pay!";
     }
+    var adm = adminAdjustPayout(stake, amount, msgId); /* admin chances */
+    amount = adm.payout;
+    if(adm.note) label += adm.note;
     balance += amount; lastWin = amount;
     noteBigWin(amount);
     updateBank();
     recordResult(amount > stake ? "win" : amount === stake ? "push" : "loss",
                  amount, stake, msgId);
-    if(big){ setMsg(msgId, label + "  +" + fmt(amount) + " chips!", "jackpot"); sndWin(true); confetti(); }
+    if(amount <= 0){ setMsg(msgId, label, "lose"); sndLose(); }
+    else if(big && amount > stake){ setMsg(msgId, label + "  +" + fmt(amount) + " chips!", "jackpot"); sndWin(true); confetti(); }
     else { setMsg(msgId, label + "  +" + fmt(amount) + " chips!", "win"); sndWin(false); }
   }
 
@@ -3734,7 +4047,7 @@
       profile.xp, profile.played, profile.wins, profile.losses,
       profile.streak, profile.bestStreak, profile.wagered, profile.won,
       profile.dailyDate, Object.keys(profile.ach).length,
-      Object.keys(profile.games).length,
+      Object.keys(profile.games).length, profile.codes.length,
       jobState.jobId, jobState.totalCollected,
       jobState.firedUntil].join("|");
   }
@@ -3941,6 +4254,7 @@
       $("signedBox").hidden = true;
       $("googleSignInWrap").hidden = false;
     }
+    updateAdminVisibility(); /* Admin button: owner account only */
   }
   function setSignedIn(user, accessToken, refreshToken, expiresIn, opts){
     opts = opts || {};
@@ -4519,6 +4833,526 @@
   setInterval(function(){
     if(!document.hidden) fetchBoard();
   }, 60000);
+
+  /* ================= Admin panel + gift codes =================
+     Two locks: (1) signed in with Google as the owner account —
+     checked by SHA-256 hash so the address itself is not in the
+     page — and (2) an admin code Bobby creates on first setup.
+     Only a salted hash of the code is stored, on this device; the
+     code is never saved or shown back. Chance settings and
+     admin-made gift codes are device-only until a Supabase config /
+     gift-codes table exists; built-in gift codes work for everyone.
+     Giving chips to another player PATCHes their leaderboard row;
+     if row-level security blocks it, the exact error is shown. */
+  var ADMIN_EMAIL_HASH =
+    "ba69786f0a3c53e1d7881ba3514a23fb03727351da3b6edc8c94b9773461872b";
+  var ADMIN_CODE_KEY = "gambling-machines-admin-code-v1";
+  var GIFT_CODES_KEY = "gambling-machines-gift-codes-v1";
+  var adminUnlocked = false;
+
+  function sha256HexSync(str){
+    function rr(v, a){ return (v >>> a) | (v << (32 - a)); }
+    var primes = [], n = 2;
+    while(primes.length < 64){
+      var isP = true;
+      for(var i = 0; i < primes.length && primes[i] * primes[i] <= n; i++)
+        if(n % primes[i] === 0){ isP = false; break; }
+      if(isP) primes.push(n);
+      n++;
+    }
+    var H = primes.slice(0, 8).map(function(p){
+      return Math.floor((Math.sqrt(p) % 1) * 4294967296) | 0; });
+    var K = primes.map(function(p){
+      return Math.floor((Math.cbrt(p) % 1) * 4294967296) | 0; });
+    var utf = unescape(encodeURIComponent(str)), bytes = [];
+    for(var j = 0; j < utf.length; j++) bytes.push(utf.charCodeAt(j));
+    var bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while(bytes.length % 64 !== 56) bytes.push(0);
+    bytes.push(0, 0, 0, 0, (bitLen >>> 24) & 255, (bitLen >>> 16) & 255,
+               (bitLen >>> 8) & 255, bitLen & 255);
+    var w = new Array(64);
+    for(var chunk = 0; chunk < bytes.length; chunk += 64){
+      for(var t = 0; t < 16; t++)
+        w[t] = (bytes[chunk + t * 4] << 24) | (bytes[chunk + t * 4 + 1] << 16) |
+               (bytes[chunk + t * 4 + 2] << 8) | bytes[chunk + t * 4 + 3];
+      for(t = 16; t < 64; t++){
+        var s0 = rr(w[t - 15], 7) ^ rr(w[t - 15], 18) ^ (w[t - 15] >>> 3);
+        var s1 = rr(w[t - 2], 17) ^ rr(w[t - 2], 19) ^ (w[t - 2] >>> 10);
+        w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
+      }
+      var a = H[0], b = H[1], c = H[2], d = H[3],
+          e = H[4], f = H[5], g = H[6], h = H[7];
+      for(t = 0; t < 64; t++){
+        var S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25);
+        var ch = (e & f) ^ (~e & g);
+        var temp1 = (h + S1 + ch + K[t] + w[t]) | 0;
+        var S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22);
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var temp2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + temp1) | 0;
+        d = c; c = b; b = a; a = (temp1 + temp2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0;
+      H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0;
+      H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    return H.map(function(x){
+      return ("0000000" + (x >>> 0).toString(16)).slice(-8);
+    }).join("");
+  }
+
+  function isAdminAccount(){
+    return !!(player.signedIn && player.email &&
+      sha256HexSync(String(player.email).trim().toLowerCase()) === ADMIN_EMAIL_HASH);
+  }
+  function updateAdminVisibility(){
+    var show = isAdminAccount();
+    var btn = $("adminBtn");
+    btn.hidden = !show;
+    btn.textContent = adminChancesActive() ? "Admin • chances on" : "Admin";
+    if(!show){
+      adminUnlocked = false;
+      $("adminOverlay").hidden = true;
+    }
+  }
+  function adminCodeRecord(){
+    try{
+      var d = JSON.parse(storageGet(ADMIN_CODE_KEY) || "null");
+      return (d && d.salt && d.hash) ? d : null;
+    }catch(e){ return null; }
+  }
+  function setAdminCode(code){
+    var salt = "";
+    for(var i = 0; i < 16; i++) salt += "0123456789abcdef"[rand(16)];
+    storageSet(ADMIN_CODE_KEY, JSON.stringify({
+      salt: salt, hash: sha256HexSync(salt + ":" + code) }));
+  }
+  function checkAdminCode(code){
+    var rec = adminCodeRecord();
+    return !!rec && sha256HexSync(rec.salt + ":" + code) === rec.hash;
+  }
+  function adminMsg(id, text, ok){
+    var el = $(id);
+    el.textContent = text || "";
+    el.className = "admin-msg" + (text ? (ok ? " ok" : " err") : "");
+  }
+  function renderAdminPanel(){
+    var hasCode = !!adminCodeRecord();
+    $("adminLockBox").hidden = adminUnlocked;
+    $("adminMainBox").hidden = !adminUnlocked;
+    $("adminLockBtn").hidden = !adminUnlocked;
+    $("adminSub").textContent = (adminUnlocked ? "Unlocked. " : "Owner only — ") +
+      "signed in as " + player.name + ".";
+    if(!adminUnlocked){
+      $("adminLockHead").textContent =
+        hasCode ? "Enter your admin code" : "Create your admin code";
+      $("adminLockText").textContent = hasCode
+        ? "Type your code to unlock the controls."
+        : "First time here: pick a code only you know (at least 4 characters). " +
+          "You will type it each time you open this panel. Only a scrambled hash " +
+          "is saved on this device — if you forget it, clear this site's data " +
+          "and set a new one.";
+      $("adminCodeConfirm").hidden = hasCode;
+      $("adminUnlockBtn").textContent = hasCode ? "Unlock" : "Save code & unlock";
+      $("adminCodeInput").value = "";
+      $("adminCodeConfirm").value = "";
+      adminMsg("adminLockMsg", "");
+    }else{
+      renderAdminPlayers();
+      renderAdminGiftList();
+      renderAdminChances();
+    }
+  }
+  function openAdmin(){
+    if(!isAdminAccount()) return;
+    sndClick();
+    $("adminOverlay").hidden = false;
+    renderAdminPanel();
+    if(!adminUnlocked) $("adminCodeInput").focus();
+  }
+  function closeAdmin(){ $("adminOverlay").hidden = true; }
+  function tryAdminUnlock(){
+    if(!isAdminAccount()){ closeAdmin(); return; }
+    var code = $("adminCodeInput").value;
+    if(!adminCodeRecord()){
+      if(code.length < 4){
+        adminMsg("adminLockMsg", "Pick a code with at least 4 characters.");
+        return;
+      }
+      if(code !== $("adminCodeConfirm").value){
+        adminMsg("adminLockMsg", "The two codes don't match — type the same code twice.");
+        return;
+      }
+      setAdminCode(code);
+      adminUnlocked = true;
+      toast("Admin code saved", "Use it every time you open the Admin panel");
+    }else{
+      if(!checkAdminCode(code)){
+        adminMsg("adminLockMsg", "Wrong code. Try again.");
+        sndLose();
+        return;
+      }
+      adminUnlocked = true;
+    }
+    sndWin(false);
+    renderAdminPanel();
+  }
+  $("adminBtn").addEventListener("click", openAdmin);
+  $("adminCloseBtn").addEventListener("click", function(){ sndClick(); closeAdmin(); });
+  $("adminOverlay").addEventListener("click", function(e){
+    if(e.target === this) closeAdmin();
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && !$("adminOverlay").hidden) closeAdmin();
+  });
+  $("adminLockBtn").addEventListener("click", function(){
+    adminUnlocked = false; sndClick(); renderAdminPanel();
+  });
+  $("adminUnlockBtn").addEventListener("click", tryAdminUnlock);
+  $("adminCodeInput").addEventListener("keydown", function(e){
+    if(e.key === "Enter") tryAdminUnlock();
+  });
+  $("adminCodeConfirm").addEventListener("keydown", function(e){
+    if(e.key === "Enter") tryAdminUnlock();
+  });
+
+  /* ----- give chips to myself ----- */
+  function adminGiveSelf(amount){
+    amount = Math.round(amount);
+    if(!isFinite(amount) || amount === 0){
+      adminMsg("adminSelfMsg", "Type an amount first — like 5000.");
+      return;
+    }
+    balance = Math.max(0, balance + amount);
+    updateBank(); /* saves on this device + cloud leaderboard */
+    if(player.signedIn) cloudSaveNow();
+    adminMsg("adminSelfMsg",
+      (amount > 0 ? "+" : "") + fmt(amount) +
+      " chips. Your balance is now " + fmt(balance) + " chips.", true);
+    sndWin(false);
+    if(amount > 0) confetti();
+  }
+  $("adminSelfBtn").addEventListener("click", function(){
+    adminGiveSelf(parseInt($("adminSelfAmt").value, 10));
+  });
+  document.querySelectorAll("[data-self-give]").forEach(function(b){
+    b.addEventListener("click", function(){
+      adminGiveSelf(parseInt(b.getAttribute("data-self-give"), 10));
+    });
+  });
+
+  /* ----- give chips to another player ----- */
+  function renderAdminPlayers(){
+    var sel = $("adminPlayerSelect");
+    var current = sel.value;
+    if(!boardRows.length){
+      sel.innerHTML = '<option value="">No players on the leaderboard yet</option>';
+      return;
+    }
+    sel.innerHTML = boardRows.map(function(row){
+      var mine = row.user_id === player.userId;
+      return '<option value="' + esc(String(row.id)) + '">' +
+        esc(row.display_name || "Player") + (mine ? " (you)" : "") +
+        " — " + fmt(row.money || 0) + " chips</option>";
+    }).join("");
+    if(current) sel.value = current;
+  }
+  $("adminPlayerRefresh").addEventListener("click", function(){
+    sndClick();
+    adminMsg("adminPlayerMsg", "Refreshing player list…", true);
+    fetchBoard().then(function(){
+      renderAdminPlayers();
+      adminMsg("adminPlayerMsg", "Player list refreshed.", true);
+    });
+  });
+  $("adminPlayerBtn").addEventListener("click", function(){
+    var id = $("adminPlayerSelect").value;
+    var amount = Math.round(parseInt($("adminPlayerAmt").value, 10));
+    if(!id){
+      adminMsg("adminPlayerMsg",
+        "Pick a player first. If the list is empty, tap Refresh list.");
+      return;
+    }
+    if(!isFinite(amount) || amount === 0){
+      adminMsg("adminPlayerMsg", "Type an amount first — like 5000.");
+      return;
+    }
+    var row = null;
+    boardRows.forEach(function(r){ if(String(r.id) === String(id)) row = r; });
+    if(row && row.user_id === player.userId){
+      adminGiveSelf(amount);
+      adminMsg("adminPlayerMsg",
+        "That's you — chips added to your balance above.", true);
+      return;
+    }
+    var btn = $("adminPlayerBtn");
+    btn.disabled = true;
+    adminMsg("adminPlayerMsg", "Sending…", true);
+    /* Fresh copy of their row, so we add to their real balance. */
+    supabaseRest("leaderboard_entries?select=*&id=eq." +
+                 encodeURIComponent(id), "GET")
+    .then(function(rows){
+      var fresh = rows && rows[0];
+      if(!fresh) throw new Error("That player's save could not be found.");
+      var newBal = Math.max(0, Math.round(fresh.money || 0) + amount);
+      var data = fresh.data || {};
+      data.balance = newBal;
+      return supabaseRest("leaderboard_entries?id=eq." +
+                          encodeURIComponent(id), "PATCH",
+        { money: newBal, data: data, updated_at: new Date().toISOString() },
+        "return=representation")
+      .then(function(updated){
+        if(!updated || !updated.length){
+          throw new Error("Supabase blocked it: row-level security only lets " +
+            "each player update their own row, so the gift did not go through. " +
+            "Fix: in Supabase, add an admin UPDATE policy (or a security-definer " +
+            "function) on leaderboard_entries for the owner account.");
+        }
+        return { name: fresh.display_name || "Player", newBal: newBal };
+      });
+    })
+    .then(function(res){
+      btn.disabled = false;
+      adminMsg("adminPlayerMsg",
+        "Sent " + fmt(amount) + " chips to " + res.name +
+        ". Their saved balance is now " + fmt(res.newBal) + " chips.", true);
+      sndWin(false); confetti();
+      return fetchBoard();
+    })
+    .then(function(){ renderAdminPlayers(); })
+    .catch(function(err){
+      btn.disabled = false;
+      adminMsg("adminPlayerMsg",
+        "Could not send: " + (err && err.message ? err.message : err));
+      sndLose();
+    });
+  });
+
+  /* ----- gift codes ----- */
+  /* Built-in codes work for every player; only their hashes are in
+     the page. Admin-created codes live on this device for now. */
+  var BUILT_IN_GIFT_CODES = [
+    { hash:"ee65457c1a2798a1e888d718853c186302490e132c939fb5f276549293acf79d",
+      chips:1000, xp:0 },
+    { hash:"b98ffee774e2442034cd111e0d58e9e911c2a6e1f33ed63b12918a4be53489cf",
+      chips:777, xp:100 },
+    { hash:"c4e860519f6a0497af75d98c5edec22f684fba354f85399e2fceca7b75bc64af",
+      chips:2500, xp:0 },
+    { hash:"72fc11cb428aa6dfb701426303b7f79744d304c1e692ac4e4ab3c5e50ad70e5b",
+      chips:0, xp:500 },
+    { hash:"54e84cd5204f294c872a60ccd5375a430d4769027b09f94e12fda462085d2e9f",
+      chips:5000, xp:250 }
+  ];
+  function normalizeGiftCode(s){
+    return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  }
+  function adminGiftCodes(){
+    try{
+      var d = JSON.parse(storageGet(GIFT_CODES_KEY) || "[]");
+      return Array.isArray(d) ? d : [];
+    }catch(e){ return []; }
+  }
+  function saveAdminGiftCodes(list){
+    try{ storageSet(GIFT_CODES_KEY, JSON.stringify(list)); }catch(e){ /* private mode */ }
+  }
+  function findGiftCode(norm){
+    var hash = sha256HexSync(norm);
+    for(var i = 0; i < BUILT_IN_GIFT_CODES.length; i++)
+      if(BUILT_IN_GIFT_CODES[i].hash === hash)
+        return { key: hash, chips: BUILT_IN_GIFT_CODES[i].chips,
+                 xp: BUILT_IN_GIFT_CODES[i].xp };
+    var list = adminGiftCodes();
+    for(var j = 0; j < list.length; j++)
+      if(normalizeGiftCode(list[j].code) === norm)
+        return { key: hash,
+                 chips: Math.max(0, Math.round(list[j].chips || 0)),
+                 xp: Math.max(0, Math.round(list[j].xp || 0)) };
+    return null;
+  }
+  function giftMsg(text, ok){
+    var el = $("giftMsg");
+    el.textContent = text || "";
+    el.className = "gift-msg" + (text ? (ok ? " ok" : " err") : "");
+  }
+  function redeemGiftCode(){
+    var norm = normalizeGiftCode($("giftInput").value);
+    if(!norm){ giftMsg("Type a code first."); return; }
+    if(player.signedIn && !cloudReady){
+      giftMsg("Your saved chips are still loading — wait a second, then redeem.");
+      return;
+    }
+    var gift = findGiftCode(norm);
+    if(!gift){
+      giftMsg("That code doesn't work. Check the spelling and try again.");
+      sndLose();
+      return;
+    }
+    if(profile.codes.indexOf(gift.key) >= 0){
+      giftMsg("You already used that code — each code works once per player.");
+      sndLose();
+      return;
+    }
+    profile.codes.push(gift.key);
+    if(gift.chips) balance += gift.chips;
+    if(gift.xp) gainXp(gift.xp);
+    updateBank(); renderProfile(); checkAchievements();
+    if(player.signedIn) cloudSaveNow();
+    var parts = [];
+    if(gift.chips) parts.push("+" + fmt(gift.chips) + " chips");
+    if(gift.xp) parts.push("+" + fmt(gift.xp) + " XP");
+    giftMsg("Code redeemed: " + parts.join(" and ") +
+            "! Your balance is " + fmt(balance) + " chips.", true);
+    toast("Gift code redeemed!", parts.join(" · "));
+    sndWin(true); confetti();
+    $("giftInput").value = "";
+  }
+  $("giftRedeemBtn").addEventListener("click", redeemGiftCode);
+  $("giftInput").addEventListener("keydown", function(e){
+    if(e.key === "Enter") redeemGiftCode();
+  });
+  function renderAdminGiftList(){
+    var list = adminGiftCodes();
+    var ul = $("adminGiftList");
+    if(!list.length){
+      ul.innerHTML = "<li>No codes created on this device yet. " +
+        "Built-in codes still work for everyone.</li>";
+      return;
+    }
+    ul.innerHTML = list.map(function(c, i){
+      var parts = [];
+      if(c.chips) parts.push(fmt(c.chips) + " chips");
+      if(c.xp) parts.push(fmt(c.xp) + " XP");
+      return '<li><span class="ccode">' + esc(c.code) + "</span><span>gives " +
+        esc(parts.join(" + ") || "nothing") + '</span><span class="spacer"></span>' +
+        '<button class="admin-small-btn" type="button" data-del-gift="' + i +
+        '">Delete</button></li>';
+    }).join("");
+    ul.querySelectorAll("[data-del-gift]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var l = adminGiftCodes();
+        l.splice(parseInt(b.getAttribute("data-del-gift"), 10), 1);
+        saveAdminGiftCodes(l);
+        renderAdminGiftList();
+        sndClick();
+      });
+    });
+  }
+  $("adminGiftBtn").addEventListener("click", function(){
+    var norm = normalizeGiftCode($("adminGiftCode").value);
+    var chips = Math.max(0, Math.round(parseInt($("adminGiftChips").value, 10) || 0));
+    var xp = Math.max(0, Math.round(parseInt($("adminGiftXp").value, 10) || 0));
+    if(norm.length < 3){
+      adminMsg("adminGiftMsg", "Pick a code with at least 3 letters or numbers.");
+      return;
+    }
+    if(!chips && !xp){
+      adminMsg("adminGiftMsg", "Give the code some chips, some XP, or both.");
+      return;
+    }
+    if(findGiftCode(norm)){
+      adminMsg("adminGiftMsg", "That code already exists — pick a different one.");
+      return;
+    }
+    var list = adminGiftCodes();
+    list.push({ code: norm, chips: chips, xp: xp, createdAt: Date.now() });
+    saveAdminGiftCodes(list);
+    renderAdminGiftList();
+    $("adminGiftCode").value = "";
+    $("adminGiftChips").value = "";
+    $("adminGiftXp").value = "";
+    adminMsg("adminGiftMsg", "Code " + norm + " created. It works in the " +
+      "Gift code box on this device right now.", true);
+    sndWin(false);
+  });
+
+  /* ----- chance sliders ----- */
+  function luckLabel(v){
+    return v === 0 ? "Normal" : (v > 0 ? "+" + v + "% luck" : v + "% luck");
+  }
+  function payLabel(v){ return (Math.round(v * 100) / 100) + "×"; }
+  function renderAdminChances(){
+    $("adminGlobalLuck").value = adminCfg.luck;
+    $("adminGlobalLuckVal").textContent = luckLabel(adminCfg.luck);
+    $("adminGlobalPay").value = adminCfg.pay;
+    $("adminGlobalPayVal").textContent = payLabel(adminCfg.pay);
+    $("adminGameLuckRows").innerHTML = DEAL_IDS.map(function(id){
+      var g = adminGameCfg(id);
+      return '<div class="admin-slider-row"><span class="gname">' +
+        esc(DEAL_NAMES[id]) + '</span>' +
+        '<input type="range" min="-90" max="90" step="5" value="' + g.luck +
+        '" data-game-luck="' + id + '" aria-label="Luck for ' +
+        esc(DEAL_NAMES[id]) + '">' +
+        '<span class="gval" data-game-luck-val="' + id + '">' +
+        luckLabel(g.luck) + "</span></div>";
+    }).join("");
+    $("adminGamePayRows").innerHTML = DEAL_IDS.map(function(id){
+      var g = adminGameCfg(id);
+      return '<div class="admin-slider-row"><span class="gname">' +
+        esc(DEAL_NAMES[id]) + '</span>' +
+        '<input type="range" min="0.5" max="5" step="0.25" value="' + g.pay +
+        '" data-game-pay="' + id + '" aria-label="Payout for ' +
+        esc(DEAL_NAMES[id]) + '">' +
+        '<span class="gval" data-game-pay-val="' + id + '">' +
+        payLabel(g.pay) + "</span></div>";
+    }).join("");
+    document.querySelectorAll("[data-game-luck]").forEach(function(input){
+      input.addEventListener("input", function(){
+        var id = input.getAttribute("data-game-luck");
+        var v = parseInt(input.value, 10) || 0;
+        if(!adminCfg.games[id]) adminCfg.games[id] = { luck:0, pay:1 };
+        adminCfg.games[id].luck = v;
+        document.querySelector('[data-game-luck-val="' + id + '"]')
+          .textContent = luckLabel(v);
+        saveAdminCfg(); updateAdminVisibility();
+      });
+    });
+    document.querySelectorAll("[data-game-pay]").forEach(function(input){
+      input.addEventListener("input", function(){
+        var id = input.getAttribute("data-game-pay");
+        var v = parseFloat(input.value) || 1;
+        if(!adminCfg.games[id]) adminCfg.games[id] = { luck:0, pay:1 };
+        adminCfg.games[id].pay = v;
+        document.querySelector('[data-game-pay-val="' + id + '"]')
+          .textContent = payLabel(v);
+        saveAdminCfg(); updateAdminVisibility();
+      });
+    });
+  }
+  $("adminGlobalLuck").addEventListener("input", function(){
+    adminCfg.luck = parseInt(this.value, 10) || 0;
+    $("adminGlobalLuckVal").textContent = luckLabel(adminCfg.luck);
+    saveAdminCfg(); updateAdminVisibility();
+  });
+  $("adminGlobalPay").addEventListener("input", function(){
+    adminCfg.pay = parseFloat(this.value) || 1;
+    $("adminGlobalPayVal").textContent = payLabel(adminCfg.pay);
+    saveAdminCfg(); updateAdminVisibility();
+  });
+  $("adminResetChances").addEventListener("click", function(){
+    adminCfg = { luck:0, pay:1, games:{} };
+    saveAdminCfg(); renderAdminChances(); updateAdminVisibility();
+    adminMsg("adminChanceMsg", "All chances are back to normal.", true);
+    sndClick();
+  });
+  $("adminChangeCodeBtn").addEventListener("click", function(){
+    var a = $("adminNewCode").value, b = $("adminNewCode2").value;
+    if(a.length < 4){
+      adminMsg("adminCodeMsg", "Pick a code with at least 4 characters.");
+      return;
+    }
+    if(a !== b){
+      adminMsg("adminCodeMsg", "The two codes don't match.");
+      return;
+    }
+    setAdminCode(a);
+    $("adminNewCode").value = "";
+    $("adminNewCode2").value = "";
+    adminMsg("adminCodeMsg",
+      "Admin code changed. Use the new code next time you unlock.", true);
+    sndWin(false);
+  });
 
   setBet(betChip); /* restored guest bet, or the 25 default */
   updateBank();
