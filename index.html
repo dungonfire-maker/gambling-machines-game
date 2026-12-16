@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Gambling Machines Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Archivo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+  :root{
+    color-scheme: light dark;
+    --bg:#dce8df; --bg2:#c4d8c9; --ink:#12241a; --muted:#46604f;
+    --panel:#f4f8f2; --line:#9db8a6;
+    --felt:#14532d; --felt2:#0b3d20; --cabinet:#101820; --cabinet2:#1a2733;
+    --gold:#f5c542; --gold2:#d99a16; --cream:#fff6d8;
+    --red:#d93636; --green:#22c55e; --shadow:0 18px 40px rgba(10,40,20,.25);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#07130c; --bg2:#0a1f13; --ink:#eef7ee; --muted:#a7c4ae;
+      --panel:#0e2417; --line:#265034;
+      --shadow:0 18px 40px rgba(0,0,0,.55);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Archivo",system-ui,-apple-system,sans-serif;
+    background:
+      radial-gradient(900px 420px at 50% -120px, rgba(245,197,66,.28), transparent 65%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    min-height:100vh;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:18px 16px 56px}
+
+  /* ---------- Marquee ---------- */
+  .marquee{
+    background:linear-gradient(180deg,#1c0f14,#2b1220 60%,#1c0f14);
+    border:3px solid var(--gold2); border-radius:22px;
+    padding:14px 14px 18px; text-align:center; box-shadow:var(--shadow);
+    position:relative; overflow:hidden;
+  }
+  .bulbs{display:flex;justify-content:space-between;padding:0 4px}
+  .bulbs i{width:11px;height:11px;border-radius:50%;background:#ffe9a3;
+    box-shadow:0 0 10px 3px rgba(245,197,66,.85);animation:blink 1s infinite alternate}
+  .bulbs i:nth-child(even){animation-delay:.5s;background:#ffb3b3;box-shadow:0 0 10px 3px rgba(217,54,54,.7)}
+  @keyframes blink{from{opacity:.35}to{opacity:1}}
+  .marquee h1{
+    font-family:"Limelight",serif; font-weight:400; margin:8px 0 2px;
+    font-size:clamp(30px,7.5vw,58px); letter-spacing:.04em; line-height:1.05;
+    color:var(--gold); text-shadow:0 2px 0 #7a5200,0 0 26px rgba(245,197,66,.45);
+  }
+  .marquee p{margin:4px 0 0;color:#f3d9c8;font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+
+  /* ---------- Bankroll ---------- */
+  .bank{
+    margin-top:16px;background:var(--panel);border:2px solid var(--line);border-radius:18px;
+    padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;box-shadow:var(--shadow);
+  }
+  .bank .stat{min-width:96px}
+  .bank .label{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .bank .value{font-size:28px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+  .bank .value.gold{color:var(--gold2)}
+  @media (prefers-color-scheme: dark){ .bank .value.gold{color:var(--gold)} }
+  .bank .spacer{flex:1}
+  .btn{
+    font:inherit;font-weight:800;border:0;border-radius:999px;cursor:pointer;
+    padding:12px 22px;font-size:16px;min-height:48px;
+    background:linear-gradient(180deg,#ffd95e,var(--gold2));color:#3a2700;
+    box-shadow:0 4px 0 #8a5f00,0 10px 18px rgba(0,0,0,.25);
+    transition:transform .08s, filter .15s;
+  }
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5f00}
+  .btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
+  .btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none;padding:10px 18px;font-size:14px;min-height:44px}
+  .btn.red{background:linear-gradient(180deg,#f05656,#b91c1c);color:#fff;box-shadow:0 4px 0 #6d0f0f,0 10px 18px rgba(0,0,0,.25)}
+  .btn.green{background:linear-gradient(180deg,#34d399,#15803d);color:#fff;box-shadow:0 4px 0 #0b4d24,0 10px 18px rgba(0,0,0,.25)}
+  .btn.big{font-size:20px;padding:16px 40px;letter-spacing:.05em;text-transform:uppercase}
+
+  /* ---------- Custom chips ---------- */
+  .chip-rack{margin-top:16px;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px 16px;box-shadow:var(--shadow)}
+  .chip-rack h2{margin:0 0 2px;font-size:15px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+  .chip-rack p{margin:0 0 12px;color:var(--muted);font-size:14px;font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+  .chip{
+    --c:#888; --c-dark:#555; --c-light:#bbb;
+    position:relative;width:84px;height:84px;border-radius:50%;border:0;cursor:pointer;padding:0;
+    background:conic-gradient(from 11deg,
+      #fff8e7 0deg 22deg, var(--c) 22deg 45deg,
+      #fff8e7 45deg 67deg, var(--c) 67deg 90deg,
+      #fff8e7 90deg 112deg, var(--c) 112deg 135deg,
+      #fff8e7 135deg 157deg, var(--c) 157deg 180deg,
+      #fff8e7 180deg 202deg, var(--c) 202deg 225deg,
+      #fff8e7 225deg 247deg, var(--c) 247deg 270deg,
+      #fff8e7 270deg 292deg, var(--c) 292deg 315deg,
+      #fff8e7 315deg 337deg, var(--c) 337deg 360deg);
+    box-shadow:0 6px 0 var(--c-dark),0 12px 20px rgba(0,0,0,.35),inset 0 0 0 2px rgba(0,0,0,.18);
+    transition:transform .15s, box-shadow .15s;
+    font-family:inherit;
+  }
+  .chip::before{
+    content:"";position:absolute;inset:15px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,var(--c-light),var(--c) 55%,var(--c-dark));
+    border:2.5px dashed rgba(255,248,231,.95);
+    box-shadow:inset 0 2px 6px rgba(255,255,255,.35),inset 0 -4px 8px rgba(0,0,0,.35);
+  }
+  .chip .amt{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    color:#fff;font-weight:900;font-size:24px;line-height:1;text-shadow:0 2px 3px rgba(0,0,0,.55);z-index:1;
+  }
+  .chip .amt small{font-size:8.5px;letter-spacing:.22em;font-weight:800;opacity:.92;margin-top:3px}
+  .chip:hover{transform:translateY(-3px)}
+  .chip[aria-pressed="true"]{
+    transform:translateY(-8px) scale(1.08);
+    box-shadow:0 10px 0 var(--c-dark),0 0 0 4px var(--gold),0 18px 28px rgba(0,0,0,.4);
+  }
+  .chip[data-v="5"]  {--c:#d93636;--c-dark:#8f1d1d;--c-light:#f07676}
+  .chip[data-v="10"] {--c:#2563eb;--c-dark:#173f94;--c-light:#6ea8ff}
+  .chip[data-v="25"] {--c:#159947;--c-dark:#0b5c2a;--c-light:#4ccb7d}
+  .chip[data-v="50"] {--c:#2b2f36;--c-dark:#0c0e11;--c-light:#5b6470}
+  .chip[data-v="75"] {--c:#f97316;--c-dark:#9a4305;--c-light:#ffb066}
+  .chip[data-v="100"]{--c:#7c3aed;--c-dark:#4a1d99;--c-light:#b18cff}
+  .chip[data-v="150"]{--c:#c9920a;--c-dark:#7a5800;--c-light:#ffe08a}
+  .chip[data-v="150"] .amt{color:#fffbe8}
+
+  /* ---------- Machine picker ---------- */
+  .machines{margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media (max-width:560px){ .machines{grid-template-columns:repeat(2,1fr)} .chip{width:72px;height:72px} .chip .amt{font-size:20px} }
+  .machine-btn{
+    font:inherit;cursor:pointer;border-radius:16px;padding:14px 8px 12px;text-align:center;
+    background:linear-gradient(180deg,var(--cabinet2),var(--cabinet));color:var(--cream);
+    border:2px solid #33475c;font-weight:900;font-size:16px;min-height:88px;
+    display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:center;
+    transition:transform .1s,border-color .15s;
+  }
+  .machine-btn svg{width:34px;height:34px}
+  .machine-btn small{font-weight:700;color:#9fb4c7;font-size:12px}
+  .machine-btn:hover{transform:translateY(-2px)}
+  .machine-btn[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 12px 24px rgba(0,0,0,.35);color:var(--gold)}
+
+  /* ---------- Game panels ---------- */
+  .panel{
+    margin-top:16px;border-radius:22px;padding:22px 18px 26px;text-align:center;color:var(--cream);
+    background:radial-gradient(700px 340px at 50% -80px,rgba(245,197,66,.16),transparent 60%),
+               linear-gradient(180deg,var(--felt),var(--felt2));
+    border:3px solid #0a2e18;box-shadow:var(--shadow),inset 0 0 0 2px rgba(245,197,66,.35);
+  }
+  .panel[hidden]{display:none}
+  .panel h2{font-family:"Limelight",serif;font-weight:400;margin:0;font-size:clamp(26px,6vw,38px);color:var(--gold);letter-spacing:.04em}
+  .panel .how{margin:6px auto 18px;color:#d8ecd9;font-weight:600;font-size:15px;max-width:560px}
+  .msg{min-height:30px;margin:16px 0 4px;font-size:20px;font-weight:900;color:#fff}
+  .msg.win{color:#7dff9a}.msg.lose{color:#ffb3b3}.msg.jackpot{color:var(--gold);font-size:26px}
+  .controls{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:14px}
+  .choice-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:6px 0 4px}
+  .choice{
+    font:inherit;font-weight:900;font-size:16px;cursor:pointer;border-radius:999px;padding:12px 22px;min-height:48px;
+    background:#0b2c17;color:var(--cream);border:2px solid #3f7a52;transition:all .12s;
+  }
+  .choice small{display:block;font-size:11px;font-weight:800;color:#9fd3ab;letter-spacing:.08em}
+  .choice.red-c{border-color:#a33}.choice.black-c{border-color:#555;background:#14181d}
+  .choice.green-c{border-color:#2e9e57;background:#0e4d26}
+  .choice[aria-pressed="true"]{background:var(--gold);color:#3a2700;border-color:#fff2c4}
+  .choice[aria-pressed="true"] small{color:#7a5200}
+
+  /* How-to-play info sheet */
+  .panel{position:relative}
+  .info-btn{
+    position:absolute;top:14px;right:14px;font:inherit;font-weight:900;font-size:13.5px;cursor:pointer;
+    background:#0b2c17;color:var(--gold);border:2px solid var(--gold2);border-radius:999px;
+    padding:9px 16px;min-height:42px;z-index:3;
+  }
+  .info-btn:hover{background:#123f21}
+  @media (max-width:560px){ .info-btn{position:static;display:block;margin:0 auto 10px} }
+  .sheet-overlay{
+    position:fixed;inset:0;z-index:60;background:rgba(4,18,10,.72);
+    display:flex;align-items:center;justify-content:center;padding:16px;
+    padding-bottom:max(16px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .sheet-overlay[hidden]{display:none}
+  .sheet{
+    background:linear-gradient(180deg,#fffdf2,#f3ecd2);color:#1d2a1e;border:3px solid var(--gold2);
+    border-radius:20px;max-width:520px;width:100%;max-height:88vh;overflow:auto;
+    padding:22px 24px 24px;box-shadow:0 30px 60px rgba(0,0,0,.5);text-align:left;
+    animation:sheetIn .25s ease both;
+  }
+  @keyframes sheetIn{from{transform:translateY(22px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+  .sheet .kicker{font-size:11.5px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:#8a5f00}
+  .sheet h2{font-family:"Limelight",serif;font-weight:400;margin:4px 0 10px;font-size:32px;color:#7a1f2b}
+  .sheet h3{margin:16px 0 6px;font-size:14px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#14532d}
+  .sheet ol,.sheet ul{margin:0;padding-left:22px;font-size:16px;line-height:1.55;font-weight:600}
+  .sheet li{margin:3px 0}
+  .sheet .bet-note{
+    margin-top:16px;background:#14532d;color:#fff6d8;border-radius:12px;padding:11px 14px;
+    font-weight:800;font-size:15px;text-align:center;
+  }
+  .sheet .sheet-actions{display:flex;gap:12px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+
+  /* Slots */
+  .slot-cabinet{
+    max-width:520px;margin:0 auto;background:linear-gradient(180deg,#3b1220,#200a13);
+    border:3px solid var(--gold2);border-radius:20px;padding:18px 16px 20px;
+    box-shadow:inset 0 0 40px rgba(0,0,0,.6),0 16px 30px rgba(0,0,0,.4);
+  }
+  .reels{display:flex;gap:12px;justify-content:center}
+  .reel{
+    flex:1;max-width:140px;aspect-ratio:.82;border-radius:14px;
+    background:linear-gradient(180deg,#d9d2bd,#fffdf2 30%,#fffdf2 70%,#cfc7ab);
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+    box-shadow:inset 0 10px 18px rgba(0,0,0,.28),inset 0 -10px 18px rgba(0,0,0,.28);
+    font-size:64px;font-weight:900;color:#b91c1c;
+  }
+  .reel svg{width:72%;height:72%}
+  .reel .bar{font-size:30px;letter-spacing:.08em;color:#111;border:3px solid #111;border-radius:6px;padding:2px 8px}
+  .reel.spinning{filter:blur(1.5px)}
+  .paytable{margin:16px auto 0;max-width:520px;display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;color:#d8ecd9;font-size:13.5px;font-weight:700}
+  .paytable b{color:var(--gold)}
+
+  /* Wheels */
+  .wheel-zone{position:relative;width:min(80vw,360px);margin:4px auto 0}
+  .wheel-zone svg{width:100%;height:auto;display:block;filter:drop-shadow(0 16px 26px rgba(0,0,0,.45))}
+  .pointer{
+    position:absolute;top:-8px;left:50%;transform:translateX(-50%);z-index:2;
+    width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:26px solid var(--gold);
+    filter:drop-shadow(0 3px 3px rgba(0,0,0,.5));
+  }
+  .spin-anim{transition:transform 3.6s cubic-bezier(.12,.8,.08,1)}
+
+  /* Blackjack */
+  .hand-label{font-size:12px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#9fd3ab;margin:14px 0 8px}
+  .hand{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;min-height:118px}
+  .pcard{
+    width:80px;height:112px;border-radius:10px;background:linear-gradient(160deg,#fff,#eceff3);
+    color:#14181d;position:relative;box-shadow:0 8px 16px rgba(0,0,0,.4);
+    animation:deal .3s ease both;font-weight:900;
+  }
+  @keyframes deal{from{transform:translateY(-18px) rotate(-4deg);opacity:0}to{transform:none;opacity:1}}
+  .pcard.red{color:#c81e1e}
+  .pcard .corner{position:absolute;top:6px;left:8px;font-size:19px;line-height:1.05;text-align:center}
+  .pcard .corner.b{top:auto;left:auto;bottom:6px;right:8px;transform:rotate(180deg)}
+  .pcard .pip{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:42px}
+  .pcard.back{background:repeating-linear-gradient(45deg,#7c1d2e 0 8px,#5c1220 8px 16px);border:4px solid #fff}
+  .score{display:inline-block;background:#0b2c17;border:2px solid #3f7a52;color:#fff;border-radius:999px;padding:2px 14px;font-weight:900;margin-top:8px;min-height:30px}
+
+  /* Plinko */
+  .plinko-board{max-width:420px;margin:0 auto;background:linear-gradient(180deg,#16222e,#0c141d);border:3px solid #33475c;border-radius:18px;padding:10px;box-shadow:inset 0 0 40px rgba(0,0,0,.55)}
+  .plinko-board canvas{width:100%;height:auto;display:block}
+
+  /* Dice */
+  .dice-row{display:flex;gap:22px;justify-content:center;margin:10px 0 4px}
+  .die{
+    width:104px;height:104px;border-radius:20px;background:linear-gradient(150deg,#ffffff,#dfe5ec);
+    box-shadow:0 14px 24px rgba(0,0,0,.45),inset 0 -6px 12px rgba(0,0,0,.15);
+    display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:14px;
+  }
+  .die i{width:19px;height:19px;border-radius:50%;background:#14181d;place-self:center;visibility:hidden;box-shadow:inset 0 2px 3px rgba(255,255,255,.35)}
+  .die.rolling{animation:shake .12s infinite}
+  @keyframes shake{0%{transform:rotate(-4deg) translateY(-2px)}50%{transform:rotate(4deg) translateY(2px)}100%{transform:rotate(-3deg)}}
+
+  footer{margin-top:22px;text-align:center;color:var(--muted);font-weight:700;font-size:13.5px}
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+  .confetti i{position:absolute;top:-16px;width:10px;height:16px;border-radius:2px;animation:fall 2.4s ease-in forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.15}}
+  @media (prefers-reduced-motion: reduce){
+    .bulbs i,.die.rolling{animation:none}
+    .spin-anim{transition-duration:.4s}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="marquee">
+    <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h1>Gambling Machines</h1>
+    <p>Every machine &middot; fake chips &middot; no real money</p>
+  </header>
+
+  <section class="bank" aria-label="Your chips">
+    <div class="stat"><div class="label">Your chips</div><div class="value gold" id="balance">1,000</div></div>
+    <div class="stat"><div class="label">Bet per play</div><div class="value" id="betDisplay">25</div></div>
+    <div class="stat"><div class="label">Last win</div><div class="value" id="lastWin">0</div></div>
+    <div class="stat"><div class="label">Biggest win</div><div class="value" id="bigWin">0</div></div>
+    <div class="spacer"></div>
+    <button class="btn ghost" id="soundBtn" aria-pressed="true">Sound on</button>
+    <button class="btn ghost" id="resetBtn">Reset to 1,000</button>
+  </section>
+
+  <section class="chip-rack" aria-label="Pick your chip">
+    <h2>Pick your chip</h2>
+    <p>This chip is your bet on every machine. Tap a bigger one to bet more.</p>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <nav class="machines" id="machineNav" aria-label="Pick a machine"></nav>
+
+  <!-- SLOTS -->
+  <section class="panel" id="panel-slots">
+    <h2>Slot Machine</h2>
+    <p class="how">Spin the reels. Three of a kind pays big &mdash; any pair pays your bet back.</p>
+    <div class="slot-cabinet">
+      <div class="reels">
+        <div class="reel" id="reel0"></div><div class="reel" id="reel1"></div><div class="reel" id="reel2"></div>
+      </div>
+    </div>
+    <div class="paytable">
+      <span>7 7 7 <b>&times;150</b></span><span>Diamond <b>&times;60</b></span><span>Star <b>&times;30</b></span>
+      <span>BAR <b>&times;20</b></span><span>Bell <b>&times;15</b></span><span>Lemon <b>&times;8</b></span>
+      <span>Cherry <b>&times;6</b></span><span>Any pair <b>bet back</b></span>
+    </div>
+    <div class="msg" id="msg-slots" aria-live="polite">Pull the lever!</div>
+    <div class="controls"><button class="btn red big" id="spinSlots">Spin</button></div>
+  </section>
+
+  <!-- ROULETTE -->
+  <section class="panel" id="panel-roulette" hidden>
+    <h2>Roulette</h2>
+    <p class="how">Pick a bet, spin the wheel, and see where the ball lands.</p>
+    <div class="wheel-zone"><div class="pointer"></div><div id="rouletteWheel"></div></div>
+    <div class="choice-row" id="rouletteChoices">
+      <button class="choice red-c" data-bet="red" aria-pressed="true">Red<small>pays &times;2</small></button>
+      <button class="choice black-c" data-bet="black" aria-pressed="false">Black<small>pays &times;2</small></button>
+      <button class="choice" data-bet="even" aria-pressed="false">Even<small>pays &times;2</small></button>
+      <button class="choice" data-bet="odd" aria-pressed="false">Odd<small>pays &times;2</small></button>
+      <button class="choice green-c" data-bet="green" aria-pressed="false">Green 0<small>pays &times;14</small></button>
+    </div>
+    <div class="msg" id="msg-roulette" aria-live="polite">Place your bet!</div>
+    <div class="controls"><button class="btn red big" id="spinRoulette">Spin</button></div>
+  </section>
+
+  <!-- BLACKJACK -->
+  <section class="panel" id="panel-blackjack" hidden>
+    <h2>Blackjack</h2>
+    <p class="how">Get closer to 21 than the dealer without going over. Blackjack pays &times;2.5.</p>
+    <div class="hand-label">Dealer</div>
+    <div class="hand" id="dealerHand"></div>
+    <div><span class="score" id="dealerScore">&mdash;</span></div>
+    <div class="hand-label">You</div>
+    <div class="hand" id="playerHand"></div>
+    <div><span class="score" id="playerScore">&mdash;</span></div>
+    <div class="msg" id="msg-blackjack" aria-live="polite">Deal a hand!</div>
+    <div class="controls">
+      <button class="btn big" id="dealBtn">Deal</button>
+      <button class="btn green big" id="hitBtn" disabled>Hit</button>
+      <button class="btn red big" id="standBtn" disabled>Stand</button>
+      <button class="btn big" id="doubleBtn" disabled>Double</button>
+    </div>
+  </section>
+
+  <!-- PLINKO -->
+  <section class="panel" id="panel-plinko" hidden>
+    <h2>Plinko</h2>
+    <p class="how">Drop the ball and watch it bounce. The edge slots pay &times;10!</p>
+    <div class="plinko-board"><canvas id="plinkoCanvas" width="720" height="840"></canvas></div>
+    <div class="msg" id="msg-plinko" aria-live="polite">Drop a ball!</div>
+    <div class="controls"><button class="btn red big" id="dropPlinko">Drop ball</button></div>
+  </section>
+
+  <!-- PRIZE WHEEL -->
+  <section class="panel" id="panel-wheel" hidden>
+    <h2>Prize Wheel</h2>
+    <p class="how">One spin, one prize. Land on &times;5 for the big payout.</p>
+    <div class="wheel-zone"><div class="pointer"></div><div id="prizeWheel"></div></div>
+    <div class="msg" id="msg-wheel" aria-live="polite">Spin the wheel!</div>
+    <div class="controls"><button class="btn red big" id="spinWheel">Spin</button></div>
+  </section>
+
+  <!-- DICE -->
+  <section class="panel" id="panel-dice" hidden>
+    <h2>Dice</h2>
+    <p class="how">Two dice. Guess the total &mdash; exactly 7 pays &times;5.</p>
+    <div class="dice-row"><div class="die" id="die0"></div><div class="die" id="die1"></div></div>
+    <div class="choice-row" id="diceChoices">
+      <button class="choice" data-bet="under" aria-pressed="false">Under 7<small>pays &times;2</small></button>
+      <button class="choice" data-bet="seven" aria-pressed="true">Exactly 7<small>pays &times;5</small></button>
+      <button class="choice" data-bet="over" aria-pressed="false">Over 7<small>pays &times;2</small></button>
+    </div>
+    <div class="msg" id="msg-dice" aria-live="polite">Roll the dice!</div>
+    <div class="controls"><button class="btn red big" id="rollDice">Roll</button></div>
+  </section>
+
+  <footer>Fake chips only &mdash; nothing here is real money. Out of chips? Hit Reset for 1,000 more.</footer>
+</div>
+<div class="sheet-overlay" id="sheetOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="kicker">How to play</div>
+    <h2 id="sheetTitle">Game</h2>
+    <div id="sheetBody"></div>
+    <div class="bet-note" id="sheetBet"></div>
+    <div class="sheet-actions">
+      <button class="btn red big" id="sheetPlay">Let&rsquo;s play!</button>
+    </div>
+  </div>
+</div>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+(function(){
+  "use strict";
+  var CHIP_VALUES = [5,10,25,50,75,100,150];
+  var balance = 1000, betChip = 25, lastWin = 0, bigWin = 0, soundOn = true;
+
+  function $(id){ return document.getElementById(id); }
+  function fmt(n){ return Math.round(n).toLocaleString("en-US"); }
+  function rand(n){ return Math.floor(Math.random()*n); }
+
+  /* ---------- sound ---------- */
+  var audioCtx = null;
+  function beep(freq, dur, delay, type){
+    if(!soundOn) return;
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state === "suspended") audioCtx.resume();
+      var t = audioCtx.currentTime + (delay||0);
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type||"sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t+dur);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+dur);
+    }catch(e){}
+  }
+  function sndClick(){ beep(660,.07,0,"triangle"); }
+  function sndWin(big){
+    beep(784,.14,0,"triangle"); beep(988,.14,.1,"triangle"); beep(1319,.22,.2,"triangle");
+    if(big){ beep(1568,.3,.32,"triangle"); beep(2093,.4,.46,"triangle"); }
+  }
+  function sndLose(){ beep(220,.25,0,"sawtooth"); beep(165,.35,.14,"sawtooth"); }
+
+  /* ---------- bankroll ---------- */
+  function updateBank(){
+    $("balance").textContent = fmt(balance);
+    $("betDisplay").textContent = fmt(betChip);
+    $("lastWin").textContent = fmt(lastWin);
+    $("bigWin").textContent = fmt(bigWin);
+  }
+  function setMsg(id, text, cls){
+    var el = $(id); el.textContent = text; el.className = "msg" + (cls ? " "+cls : "");
+  }
+  function placeBet(msgId){
+    if(balance < betChip){
+      setMsg(msgId, balance < 5 ? "Out of chips! Hit Reset for 1,000 more." : "Not enough chips for that bet — pick a smaller chip.", "lose");
+      sndLose(); return 0;
+    }
+    balance -= betChip; updateBank(); return betChip;
+  }
+  function award(bet, mult, msgId, label){
+    var payout = Math.round(bet * mult);
+    balance += payout; lastWin = payout;
+    if(payout > bigWin) bigWin = payout;
+    updateBank();
+    if(mult >= 5){ setMsg(msgId, label + "  +" + fmt(payout) + " chips!", "jackpot"); sndWin(true); confetti(); }
+    else if(mult > 1){ setMsg(msgId, label + "  +" + fmt(payout) + " chips!", "win"); sndWin(false); }
+    else if(mult === 1){ setMsg(msgId, label + "  Bet back: " + fmt(payout) + " chips.", "win"); sndWin(false); }
+    else if(mult > 0){ setMsg(msgId, label + "  Got " + fmt(payout) + " chips back.", ""); sndClick(); }
+    else { setMsg(msgId, label, "lose"); sndLose(); }
+    return payout;
+  }
+  function confetti(){
+    var box = $("confetti"), colors = ["#f5c542","#d93636","#2563eb","#22c55e","#ec4899","#7c3aed"];
+    for(var i=0;i<70;i++){
+      var p = document.createElement("i");
+      p.style.left = Math.random()*100 + "vw";
+      p.style.background = colors[rand(colors.length)];
+      p.style.animationDelay = (Math.random()*.5) + "s";
+      p.style.transform = "rotate(" + rand(360) + "deg)";
+      box.appendChild(p);
+      (function(el){ setTimeout(function(){ el.remove(); }, 3400); })(p);
+    }
+  }
+
+  /* ---------- custom chips ---------- */
+  var chipsBox = $("chips");
+  CHIP_VALUES.forEach(function(v){
+    var b = document.createElement("button");
+    b.className = "chip"; b.dataset.v = v;
+    b.setAttribute("aria-pressed", v === betChip ? "true" : "false");
+    b.setAttribute("aria-label", "Bet " + v + " chips");
+    b.innerHTML = '<span class="amt">' + v + '<small>CHIPS</small></span>';
+    b.addEventListener("click", function(){
+      betChip = v; sndClick(); updateBank();
+      chipsBox.querySelectorAll(".chip").forEach(function(c){
+        c.setAttribute("aria-pressed", c === b ? "true" : "false");
+      });
+    });
+    chipsBox.appendChild(b);
+  });
+
+  $("resetBtn").addEventListener("click", function(){
+    balance = 1000; lastWin = 0; updateBank(); sndWin(false);
+  });
+  $("soundBtn").addEventListener("click", function(){
+    soundOn = !soundOn;
+    this.textContent = soundOn ? "Sound on" : "Sound off";
+    this.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    if(soundOn) sndClick();
+  });
+
+  /* ---------- how-to-play info sheets ---------- */
+  var INFO = {
+    slots: { title:"Slot Machine",
+      steps:["Pick your chip at the top — that is your bet.","Press SPIN and watch the 3 reels stop.","Match symbols to win chips!"],
+      pays:["Three 7s pays ×150 — the jackpot!","Three diamonds ×60, three stars ×30","Three BARs ×20, three bells ×15","Three lemons ×8, three cherries ×6","Any pair (two the same) pays your bet back"] },
+    roulette: { title:"Roulette",
+      steps:["Pick your chip at the top — that is your bet.","Tap a bet: Red, Black, Even, Odd, or Green 0.","Press SPIN. If the ball lands on your pick, you win!"],
+      pays:["Red, Black, Even, or Odd pays ×2","Green 0 pays ×14 — rare, but huge!","Even and Odd lose if the ball lands on 0"] },
+    blackjack: { title:"Blackjack",
+      steps:["Pick your chip, then press DEAL to get 2 cards.","HIT takes another card. STAND keeps your cards.","DOUBLE doubles your bet and takes exactly 1 more card.","Get closer to 21 than the dealer — but over 21 is a bust and you lose!"],
+      pays:["Beat the dealer pays ×2","Blackjack (21 with your first 2 cards) pays ×2.5","A tie is a push — you get your bet back","Face cards count as 10. An Ace counts as 11 or 1"] },
+    plinko: { title:"Plinko",
+      steps:["Pick your chip at the top — that is your bet.","Press DROP BALL.","The ball bounces off the pegs and lands in a slot. That slot is your prize!"],
+      pays:["Edge slots pay ×10","Next slots pay ×3, then ×1.5","Middle slots pay ×0.5 and ×0.2 — less than your bet"] },
+    wheel: { title:"Prize Wheel",
+      steps:["Pick your chip at the top — that is your bet.","Press SPIN and watch the wheel go round.","Whatever the pointer lands on is what you win!"],
+      pays:["Top prize is ×5","Other prizes: ×3, ×2, ×1, and ×0.5","×0 means no prize that spin"] },
+    dice: { title:"Dice",
+      steps:["Pick your chip at the top — that is your bet.","Tap your guess: Under 7, Exactly 7, or Over 7.","Press ROLL. The two dice add up — if your guess is right, you win!"],
+      pays:["Under 7 or Over 7 pays ×2","Exactly 7 pays ×5"] }
+  };
+  var seenInfo = {};
+  function openInfo(key){
+    var info = INFO[key]; if(!info) return;
+    seenInfo[key] = true;
+    $("sheetTitle").textContent = info.title;
+    var html = "<h3>How it works</h3><ol>" +
+      info.steps.map(function(s){ return "<li>"+s+"</li>"; }).join("") + "</ol>" +
+      "<h3>Payouts</h3><ul>" +
+      info.pays.map(function(s){ return "<li>"+s+"</li>"; }).join("") + "</ul>";
+    $("sheetBody").innerHTML = html;
+    $("sheetBet").textContent = "Your bet chip right now: " + betChip + " chips. You have " + fmt(balance) + " chips. Fake chips only!";
+    $("sheetOverlay").hidden = false;
+    $("sheetPlay").focus();
+  }
+  function closeInfo(){ $("sheetOverlay").hidden = true; }
+  $("sheetPlay").addEventListener("click", function(){ sndClick(); closeInfo(); });
+  $("sheetOverlay").addEventListener("click", function(e){ if(e.target === this) closeInfo(); });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && !$("sheetOverlay").hidden) closeInfo();
+  });
+  Object.keys(INFO).forEach(function(key){
+    var panel = $("panel-" + key);
+    var b = document.createElement("button");
+    b.className = "info-btn";
+    b.textContent = "? How to play";
+    b.setAttribute("aria-label", "How to play " + INFO[key].title);
+    b.addEventListener("click", function(){ sndClick(); openInfo(key); });
+    panel.insertBefore(b, panel.firstChild);
+  });
+
+  /* ---------- machine picker ---------- */
+  var ICONS = {
+    slots:'<svg viewBox="0 0 48 48" fill="none"><rect x="6" y="10" width="30" height="30" rx="5" fill="#3b1220" stroke="#f5c542" stroke-width="3"/><rect x="11" y="18" width="6" height="12" rx="2" fill="#fff"/><rect x="19" y="18" width="6" height="12" rx="2" fill="#fff"/><rect x="27" y="18" width="6" height="12" rx="2" fill="#fff"/><path d="M38 16v-6" stroke="#f5c542" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="7" r="4" fill="#d93636"/></svg>',
+    roulette:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#14532d" stroke="#f5c542" stroke-width="3"/><circle cx="24" cy="24" r="7" fill="#f5c542"/><circle cx="24" cy="10" r="3.4" fill="#fff"/><circle cx="36" cy="31" r="3.4" fill="#d93636"/><circle cx="13" cy="32" r="3.4" fill="#14181d"/></svg>',
+    blackjack:'<svg viewBox="0 0 48 48"><rect x="7" y="9" width="22" height="31" rx="4" fill="#fff" transform="rotate(-8 18 24)"/><rect x="20" y="8" width="22" height="31" rx="4" fill="#fff" stroke="#cbd5e1" transform="rotate(8 31 24)"/><text x="31" y="30" font-size="17" font-weight="900" text-anchor="middle" fill="#14181d" font-family="Archivo,sans-serif">A</text></svg>',
+    plinko:'<svg viewBox="0 0 48 48"><circle cx="24" cy="7" r="4.5" fill="#d93636"/><g fill="#f5c542"><circle cx="18" cy="17" r="2.4"/><circle cx="30" cy="17" r="2.4"/><circle cx="12" cy="27" r="2.4"/><circle cx="24" cy="27" r="2.4"/><circle cx="36" cy="27" r="2.4"/></g><path d="M6 42h36" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round"/></svg>',
+    wheel:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#7c3aed" stroke="#f5c542" stroke-width="3"/><path d="M24 5v38M5 24h38M11 11l26 26M37 11L11 37" stroke="#f5c542" stroke-width="2.4"/><circle cx="24" cy="24" r="5" fill="#fff"/></svg>',
+    dice:'<svg viewBox="0 0 48 48"><rect x="6" y="6" width="36" height="36" rx="9" fill="#fff"/><g fill="#14181d"><circle cx="16" cy="16" r="3.6"/><circle cx="32" cy="16" r="3.6"/><circle cx="24" cy="24" r="3.6"/><circle cx="16" cy="32" r="3.6"/><circle cx="32" cy="32" r="3.6"/></g></svg>'
+  };
+  var MACHINES = [
+    ["slots","Slots","3 reels"],
+    ["roulette","Roulette","red or black"],
+    ["blackjack","Blackjack","beat 21"],
+    ["plinko","Plinko","drop the ball"],
+    ["wheel","Prize Wheel","one big spin"],
+    ["dice","Dice","over or under"]
+  ];
+  var nav = $("machineNav");
+  MACHINES.forEach(function(m, i){
+    var b = document.createElement("button");
+    b.className = "machine-btn";
+    b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+    b.innerHTML = ICONS[m[0]] + "<span>" + m[1] + "</span><small>" + m[2] + "</small>";
+    b.addEventListener("click", function(){
+      sndClick();
+      nav.querySelectorAll(".machine-btn").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      MACHINES.forEach(function(mm){ $("panel-" + mm[0]).hidden = mm[0] !== m[0]; });
+      if(m[0] === "plinko") drawPlinko(null, -1);
+      if(!seenInfo[m[0]]) openInfo(m[0]);
+    });
+    nav.appendChild(b);
+  });
+
+  /* ================= SLOTS ================= */
+  var SYMBOLS = [
+    {id:"cherry", name:"Cherry", weight:5, pay:6,
+     html:'<svg viewBox="0 0 100 100"><path d="M62 12C50 30 38 44 28 56M62 12c4 16 8 26 12 36" stroke="#15803d" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M62 12c8-6 18-6 24 0-6 7-16 8-24 0z" fill="#22c55e"/><circle cx="27" cy="70" r="19" fill="#d93636"/><circle cx="76" cy="66" r="17" fill="#b91c1c"/><circle cx="20" cy="63" r="5.5" fill="#ffb3b3"/><circle cx="70" cy="59" r="5" fill="#ffb3b3"/></svg>'},
+    {id:"lemon", name:"Lemon", weight:5, pay:8,
+     html:'<svg viewBox="0 0 100 100"><ellipse cx="50" cy="54" rx="34" ry="25" fill="#facc15" transform="rotate(-24 50 54)"/><path d="M62 22c7-8 18-9 25-3-5 8-16 10-25 3z" fill="#22c55e"/><ellipse cx="38" cy="44" rx="11" ry="6" fill="#fef08a" transform="rotate(-24 38 44)"/></svg>'},
+    {id:"bell", name:"Bell", weight:4, pay:15,
+     html:'<svg viewBox="0 0 100 100"><path d="M50 14a30 30 0 0 1 30 30c0 14 5 20 9 24H11c4-4 9-10 9-24a30 30 0 0 1 30-30z" fill="#f5c542"/><circle cx="50" cy="80" r="9" fill="#d99a16"/><rect x="44" y="6" width="12" height="10" rx="4" fill="#d99a16"/><path d="M34 34a18 18 0 0 1 8-12" stroke="#ffe9a3" stroke-width="6" fill="none" stroke-linecap="round"/></svg>'},
+    {id:"bar", name:"BAR", weight:3, pay:20, html:'<span class="bar">BAR</span>'},
+    {id:"star", name:"Star", weight:3, pay:30,
+     html:'<svg viewBox="0 0 100 100"><path d="M50 6l12 27 29 3-22 20 6 29-25-15-25 15 6-29L9 36l29-3z" fill="#f59e0b" stroke="#b45309" stroke-width="3" stroke-linejoin="round"/></svg>'},
+    {id:"diamond", name:"Diamond", weight:2, pay:60,
+     html:'<svg viewBox="0 0 100 100"><path d="M26 22h48l14 22-38 42L12 44z" fill="#38bdf8"/><path d="M12 44h76M26 22l14 22 10-22 10 22 14-22M40 44l10 42 10-42" stroke="#e0f2fe" stroke-width="3.4" fill="none"/></svg>'},
+    {id:"seven", name:"Seven", weight:1, pay:150, html:'<span style="color:#d93636">7</span>'}
+  ];
+  var slotPool = [];
+  SYMBOLS.forEach(function(s){ for(var i=0;i<s.weight;i++) slotPool.push(s); });
+  function pickSymbol(){ return slotPool[rand(slotPool.length)]; }
+  [0,1,2].forEach(function(i){ $("reel"+i).innerHTML = SYMBOLS[i*2].html; });
+
+  var slotsBusy = false;
+  $("spinSlots").addEventListener("click", function(){
+    if(slotsBusy) return;
+    var bet = placeBet("msg-slots"); if(!bet) return;
+    slotsBusy = true; this.disabled = true;
+    setMsg("msg-slots", "Spinning…");
+    var finals = [pickSymbol(), pickSymbol(), pickSymbol()];
+    var self = this;
+    [0,1,2].forEach(function(i){
+      var reel = $("reel"+i); reel.classList.add("spinning");
+      var iv = setInterval(function(){ reel.innerHTML = pickSymbol().html; beep(500+i*120,.04,0,"square"); }, 80);
+      setTimeout(function(){
+        clearInterval(iv); reel.classList.remove("spinning");
+        reel.innerHTML = finals[i].html; beep(880,.09,0,"triangle");
+        if(i === 2){
+          slotsBusy = false; self.disabled = false;
+          var a=finals[0], b=finals[1], c=finals[2];
+          if(a.id===b.id && b.id===c.id){
+            award(bet, a.pay, "msg-slots", (a.id==="seven" ? "JACKPOT! Three 7s!" : "Three " + a.name + "s!"));
+          } else if(a.id===b.id || b.id===c.id || a.id===c.id){
+            award(bet, 1, "msg-slots", "A pair!");
+          } else {
+            award(bet, 0, "msg-slots", "No match. Spin again!");
+          }
+        }
+      }, 750 + i*450);
+    });
+  });
+
+  /* ================= WHEEL BUILDER ================= */
+  function polar(cx, cy, r, deg){
+    var rad = (deg - 90) * Math.PI / 180;
+    return [cx + r*Math.cos(rad), cy + r*Math.sin(rad)];
+  }
+  function wedge(cx, cy, r, a0, a1){
+    var p0 = polar(cx,cy,r,a0), p1 = polar(cx,cy,r,a1);
+    var large = (a1-a0) > 180 ? 1 : 0;
+    return "M"+cx+","+cy+" L"+p0[0].toFixed(1)+","+p0[1].toFixed(1)+
+           " A"+r+","+r+" 0 "+large+" 1 "+p1[0].toFixed(1)+","+p1[1].toFixed(1)+" Z";
+  }
+  function spinWheelTo(svg, index, count, state){
+    var seg = 360/count;
+    var want = ((-index*seg) % 360 + 360) % 360;
+    var cur = ((state.rot % 360) + 360) % 360;
+    var delta = ((want - cur) % 360 + 360) % 360;
+    state.rot += 360*5 + delta;
+    svg.style.transform = "rotate(" + state.rot + "deg)";
+  }
+
+  /* ================= ROULETTE ================= */
+  var R_ORDER = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+  var R_RED = {1:1,3:1,5:1,7:1,9:1,12:1,14:1,16:1,18:1,19:1,21:1,23:1,25:1,27:1,30:1,32:1,34:1,36:1};
+  function rColor(n){ return n===0 ? "#15803d" : (R_RED[n] ? "#c81e1e" : "#14181d"); }
+  (function buildRoulette(){
+    var seg = 360/37, parts = ['<svg viewBox="0 0 400 400" class="spin-anim" id="rouletteSvg" role="img" aria-label="Roulette wheel">'];
+    parts.push('<circle cx="200" cy="200" r="196" fill="#5b3a1e"/>');
+    R_ORDER.forEach(function(n,i){
+      parts.push('<path d="'+wedge(200,200,188,i*seg-seg/2,(i+1)*seg-seg/2)+'" fill="'+rColor(n)+'" stroke="#f5c542" stroke-width="1"/>');
+      parts.push('<text x="200" y="34" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Archivo,sans-serif" transform="rotate('+(i*seg)+' 200 200)">'+n+'</text>');
+    });
+    parts.push('<circle cx="200" cy="200" r="118" fill="#0b3d20" stroke="#f5c542" stroke-width="3"/>');
+    parts.push('<circle cx="200" cy="200" r="34" fill="#f5c542"/><circle cx="200" cy="200" r="14" fill="#8a5f00"/>');
+    parts.push('</svg>');
+    $("rouletteWheel").innerHTML = parts.join("");
+  })();
+  var rouletteBet = "red", rouletteState = {rot:0}, rouletteBusy = false;
+  $("rouletteChoices").addEventListener("click", function(e){
+    var b = e.target.closest(".choice"); if(!b) return;
+    rouletteBet = b.dataset.bet; sndClick();
+    this.querySelectorAll(".choice").forEach(function(x){ x.setAttribute("aria-pressed", x===b ? "true":"false"); });
+  });
+  $("spinRoulette").addEventListener("click", function(){
+    if(rouletteBusy) return;
+    var bet = placeBet("msg-roulette"); if(!bet) return;
+    rouletteBusy = true; this.disabled = true;
+    setMsg("msg-roulette", "No more bets… spinning!");
+    var idx = rand(37), n = R_ORDER[idx], self = this;
+    spinWheelTo($("rouletteSvg"), idx, 37, rouletteState);
+    for(var i=0;i<10;i++) beep(700+i*40,.05,i*.3,"square");
+    setTimeout(function(){
+      rouletteBusy = false; self.disabled = false;
+      var colorName = n===0 ? "green" : (R_RED[n] ? "red" : "black");
+      var landed = "Ball lands on " + n + " " + colorName + "!";
+      var win = false, mult = 2;
+      if(rouletteBet==="red") win = colorName==="red";
+      else if(rouletteBet==="black") win = colorName==="black";
+      else if(rouletteBet==="even") win = n!==0 && n%2===0;
+      else if(rouletteBet==="odd") win = n%2===1;
+      else if(rouletteBet==="green"){ win = n===0; mult = 14; }
+      award(bet, win ? mult : 0, "msg-roulette", win ? landed + " You win!" : landed);
+    }, 3700);
+  });
+
+  /* ================= BLACKJACK ================= */
+  var SUITS = ["♠","♥","♦","♣"], RANKS = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+  var deck = [], player = [], dealer = [], handBet = 0, handLive = false;
+  function newDeck(){
+    deck = [];
+    SUITS.forEach(function(s){ RANKS.forEach(function(r){ deck.push({r:r,s:s}); }); });
+    for(var i=deck.length-1;i>0;i--){ var j=rand(i+1), t=deck[i]; deck[i]=deck[j]; deck[j]=t; }
+  }
+  function handValue(hand){
+    var total = 0, aces = 0;
+    hand.forEach(function(c){
+      if(c.r==="A"){ total += 11; aces++; }
+      else if("JQK".indexOf(c.r) >= 0) total += 10;
+      else total += parseInt(c.r,10);
+    });
+    while(total > 21 && aces > 0){ total -= 10; aces--; }
+    return total;
+  }
+  function cardHtml(c, faceDown){
+    if(faceDown) return '<div class="pcard back" aria-label="Face down card"></div>';
+    var red = (c.s==="♥" || c.s==="♦") ? " red" : "";
+    return '<div class="pcard'+red+'"><div class="corner">'+c.r+'<br>'+c.s+'</div>'+
+           '<div class="pip">'+c.s+'</div><div class="corner b">'+c.r+'<br>'+c.s+'</div></div>';
+  }
+  function renderHands(hideDealer){
+    $("playerHand").innerHTML = player.map(function(c){ return cardHtml(c,false); }).join("");
+    $("dealerHand").innerHTML = dealer.map(function(c,i){ return cardHtml(c, hideDealer && i===1); }).join("");
+    $("playerScore").textContent = player.length ? handValue(player) : "—";
+    $("dealerScore").textContent = dealer.length ? (hideDealer ? handValue([dealer[0]]) + " + ?" : handValue(dealer)) : "—";
+  }
+  function bjButtons(){
+    $("dealBtn").disabled = handLive;
+    $("hitBtn").disabled = !handLive;
+    $("standBtn").disabled = !handLive;
+    $("doubleBtn").disabled = !handLive || player.length !== 2 || balance < handBet;
+  }
+  function endHand(mult, label){
+    handLive = false; renderHands(false); bjButtons();
+    award(handBet, mult, "msg-blackjack", label);
+  }
+  $("dealBtn").addEventListener("click", function(){
+    if(handLive) return;
+    var bet = placeBet("msg-blackjack"); if(!bet) return;
+    handBet = bet; newDeck();
+    player = [deck.pop(), deck.pop()];
+    dealer = [deck.pop(), deck.pop()];
+    handLive = true; renderHands(true); bjButtons(); sndClick();
+    var pv = handValue(player), dv = handValue(dealer);
+    if(pv === 21 && dv === 21) endHand(1, "Both blackjack — push!");
+    else if(pv === 21) endHand(2.5, "BLACKJACK!");
+    else if(dv === 21) endHand(0, "Dealer has blackjack.");
+    else setMsg("msg-blackjack", "You have " + pv + ". Hit or stand?");
+  });
+  $("hitBtn").addEventListener("click", function(){
+    if(!handLive) return;
+    player.push(deck.pop()); renderHands(true); bjButtons(); sndClick();
+    var pv = handValue(player);
+    if(pv > 21) endHand(0, "Bust with " + pv + "!");
+    else if(pv === 21) dealerPlay();
+    else setMsg("msg-blackjack", "You have " + pv + ". Hit or stand?");
+  });
+  function dealerPlay(){
+    renderHands(false);
+    while(handValue(dealer) < 17) dealer.push(deck.pop());
+    renderHands(false);
+    var pv = handValue(player), dv = handValue(dealer);
+    if(dv > 21) endHand(2, "Dealer busts with " + dv + "! You win!");
+    else if(pv > dv) endHand(2, pv + " beats " + dv + "! You win!");
+    else if(pv < dv) endHand(0, dv + " beats your " + pv + ".");
+    else endHand(1, "Push at " + pv + ".");
+  }
+  $("standBtn").addEventListener("click", function(){ if(handLive) dealerPlay(); });
+  $("doubleBtn").addEventListener("click", function(){
+    if(!handLive || balance < handBet) return;
+    balance -= handBet; handBet *= 2; updateBank();
+    player.push(deck.pop()); renderHands(true);
+    if(handValue(player) > 21) endHand(0, "Bust with " + handValue(player) + "!");
+    else dealerPlay();
+  });
+  bjButtons();
+
+  /* ================= PLINKO ================= */
+  var PLINKO_MULT = [10,3,1.5,0.5,0.2,0.5,1.5,3,10];
+  var plinkoBusy = false;
+  function drawPlinko(ball, landedSlot){
+    var cv = $("plinkoCanvas"), ctx = cv.getContext("2d");
+    ctx.setTransform(2,0,0,2,0,0);
+    ctx.clearRect(0,0,360,420);
+    var cx = 180, rowY = function(r){ return 66 + r*36; };
+    ctx.fillStyle = "#f5c542";
+    for(var r=0;r<8;r++){
+      var count = r+3;
+      for(var i=0;i<count;i++){
+        var x = cx + (i-(count-1)/2)*36;
+        ctx.beginPath(); ctx.arc(x, rowY(r), 4.5, 0, Math.PI*2); ctx.fill();
+      }
+    }
+    for(var s=0;s<9;s++){
+      var sx = cx + (s-4)*36 - 17;
+      var m = PLINKO_MULT[s];
+      ctx.fillStyle = s===landedSlot ? "#f5c542" :
+        m>=3 ? "#c81e1e" : m>=1 ? "#d99a16" : m>=0.5 ? "#2563eb" : "#33475c";
+      ctx.beginPath();
+      if(ctx.roundRect) ctx.roundRect(sx, 368, 34, 40, 7); else ctx.rect(sx,368,34,40);
+      ctx.fill();
+      ctx.fillStyle = s===landedSlot ? "#3a2700" : "#fff";
+      ctx.font = "900 13px Archivo, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("×"+m, sx+17, 389);
+    }
+    if(ball){
+      var grad = ctx.createRadialGradient(ball.x-4, ball.y-4, 2, ball.x, ball.y, 13);
+      grad.addColorStop(0,"#ffb3b3"); grad.addColorStop(1,"#b91c1c");
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(ball.x, ball.y, 12, 0, Math.PI*2); ctx.fill();
+    }
+  }
+  drawPlinko(null, -1);
+  $("dropPlinko").addEventListener("click", function(){
+    if(plinkoBusy) return;
+    var bet = placeBet("msg-plinko"); if(!bet) return;
+    plinkoBusy = true; this.disabled = true;
+    setMsg("msg-plinko", "Ball dropping…");
+    var self = this, cx = 180;
+    var points = [{x:cx, y:22}];
+    var x = cx, rights = 0;
+    for(var r=0;r<8;r++){
+      var right = Math.random() < 0.5;
+      if(right) rights++;
+      x += right ? 18 : -18;
+      points.push({x:x, y:66 + r*36});
+    }
+    points.push({x:x, y:352});
+    var seg = 0, start = null, SEG_MS = 230;
+    function frame(ts){
+      if(!start) start = ts;
+      var t = Math.min(1, (ts-start)/SEG_MS);
+      var a = points[seg], b = points[seg+1];
+      var bx = a.x + (b.x-a.x)*t;
+      var by = a.y + (b.y-a.y)*t - Math.sin(t*Math.PI)*7;
+      drawPlinko({x:bx,y:by}, -1);
+      if(t >= 1){
+        beep(900+seg*60,.05,0,"triangle");
+        seg++; start = null;
+        if(seg >= points.length-1){
+          drawPlinko({x:x,y:352}, rights);
+          plinkoBusy = false; self.disabled = false;
+          var m = PLINKO_MULT[rights];
+          award(bet, m, "msg-plinko", m>=3 ? "Edge slot! ×"+m+"!" : "Landed on ×"+m+".");
+          return;
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  });
+
+  /* ================= PRIZE WHEEL ================= */
+  var WHEEL_MULT = [0,0.5,1,0,2,0,0.5,0,1,0,3,5];
+  var WHEEL_COLORS = ["#33475c","#2563eb","#159947","#33475c","#7c3aed","#33475c","#2563eb","#33475c","#159947","#33475c","#d93636","#c9920a"];
+  (function buildWheel(){
+    var seg = 360/WHEEL_MULT.length;
+    var parts = ['<svg viewBox="0 0 400 400" class="spin-anim" id="prizeSvg" role="img" aria-label="Prize wheel">'];
+    parts.push('<circle cx="200" cy="200" r="196" fill="#2b1220"/>');
+    WHEEL_MULT.forEach(function(m,i){
+      parts.push('<path d="'+wedge(200,200,188,i*seg-seg/2,(i+1)*seg-seg/2)+'" fill="'+WHEEL_COLORS[i]+'" stroke="#fff6d8" stroke-width="2"/>');
+      parts.push('<text x="200" y="62" text-anchor="middle" font-size="25" font-weight="900" fill="#fff" font-family="Archivo,sans-serif" transform="rotate('+(i*seg)+' 200 200)">×'+m+'</text>');
+    });
+    parts.push('<circle cx="200" cy="200" r="46" fill="#f5c542" stroke="#fff6d8" stroke-width="3"/>');
+    parts.push('<text x="200" y="209" text-anchor="middle" font-size="21" font-weight="900" fill="#3a2700" font-family="Archivo,sans-serif">SPIN</text>');
+    parts.push('</svg>');
+    $("prizeWheel").innerHTML = parts.join("");
+  })();
+  var wheelState = {rot:0}, wheelBusy = false;
+  $("spinWheel").addEventListener("click", function(){
+    if(wheelBusy) return;
+    var bet = placeBet("msg-wheel"); if(!bet) return;
+    wheelBusy = true; this.disabled = true;
+    setMsg("msg-wheel", "Round and round it goes…");
+    var idx = rand(WHEEL_MULT.length), self = this;
+    spinWheelTo($("prizeSvg"), idx, WHEEL_MULT.length, wheelState);
+    for(var i=0;i<10;i++) beep(600+i*50,.05,i*.3,"square");
+    setTimeout(function(){
+      wheelBusy = false; self.disabled = false;
+      var m = WHEEL_MULT[idx];
+      award(bet, m, "msg-wheel", m===0 ? "×0 — no prize this time." : "You landed on ×"+m+"!");
+    }, 3700);
+  });
+
+  /* ================= DICE ================= */
+  var PIPS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+  function drawDie(el, val){
+    var html = "";
+    for(var i=0;i<9;i++) html += '<i style="visibility:' + (PIPS[val].indexOf(i)>=0 ? "visible":"hidden") + '"></i>';
+    el.innerHTML = html;
+    el.setAttribute("aria-label", "Die showing " + val);
+  }
+  drawDie($("die0"), 3); drawDie($("die1"), 4);
+  var diceBet = "seven", diceBusy = false;
+  $("diceChoices").addEventListener("click", function(e){
+    var b = e.target.closest(".choice"); if(!b) return;
+    diceBet = b.dataset.bet; sndClick();
+    this.querySelectorAll(".choice").forEach(function(x){ x.setAttribute("aria-pressed", x===b ? "true":"false"); });
+  });
+  $("rollDice").addEventListener("click", function(){
+    if(diceBusy) return;
+    var bet = placeBet("msg-dice"); if(!bet) return;
+    diceBusy = true; this.disabled = true;
+    setMsg("msg-dice", "Rolling…");
+    var d0 = $("die0"), d1 = $("die1"), self = this;
+    d0.classList.add("rolling"); d1.classList.add("rolling");
+    var iv = setInterval(function(){
+      drawDie(d0, 1+rand(6)); drawDie(d1, 1+rand(6)); beep(400+rand(300),.04,0,"square");
+    }, 90);
+    setTimeout(function(){
+      clearInterval(iv);
+      d0.classList.remove("rolling"); d1.classList.remove("rolling");
+      var a = 1+rand(6), b = 1+rand(6), total = a+b;
+      drawDie(d0,a); drawDie(d1,b);
+      diceBusy = false; self.disabled = false;
+      var win = (diceBet==="under" && total<7) || (diceBet==="over" && total>7) || (diceBet==="seven" && total===7);
+      var mult = diceBet==="seven" ? 5 : 2;
+      award(bet, win ? mult : 0, "msg-dice",
+        "Rolled " + a + " + " + b + " = " + total + (win ? "! You win!" : "."));
+    }, 900);
+  });
+
+  updateBank();
+  openInfo("slots");
+})();
+</script>
+</body>
+</html>
