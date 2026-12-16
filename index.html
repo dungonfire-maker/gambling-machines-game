@@ -596,9 +596,11 @@
     flex:1;min-width:min(260px,100%);border:2px solid rgba(245,197,66,.5);
     border-radius:16px;padding:11px 13px 13px;background:rgba(0,0,0,.24);
   }
-  .deal-group.double{flex:0 1 300px;border-color:var(--gold);background:rgba(217,54,54,.18)}
+  .deal-group.double{flex:0 1 250px;border-color:var(--gold);background:rgba(217,54,54,.18)}
+  .deal-group.quarter{border-color:rgba(125,255,154,.55);background:rgba(21,83,45,.28)}
   .deal-mult{font-weight:900;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#9fd3ab;margin-bottom:9px}
   .deal-group.double .deal-mult{color:var(--gold);font-size:16px}
+  .deal-group.quarter .deal-mult{color:#7dff9a}
   .deal-games{display:flex;flex-wrap:wrap;gap:9px}
   .deal-chip{
     font:inherit;font-weight:900;font-size:16px;cursor:pointer;min-height:48px;
@@ -606,6 +608,10 @@
     border:2.5px solid var(--gold2);box-shadow:0 4px 0 #8a5f00;transition:transform .08s;
   }
   .deal-chip:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5f00}
+  .deal-chip.quarter-chip{
+    color:#06280f;border-color:#7dff9a;
+    background:linear-gradient(180deg,#bbf7d0,#4ccb7d);box-shadow:0 4px 0 #0b5c2a;
+  }
   .deal-chip.double-chip{
     font-size:19px;padding:12px 24px;color:#fff;border-color:#ffb3b3;
     background:linear-gradient(180deg,#f05656,#b91c1c);box-shadow:0 4px 0 #6d0f0f;
@@ -613,6 +619,7 @@
   .machine-btn{position:relative}
   .machine-btn.boosted{border-color:var(--gold);box-shadow:0 0 0 2px rgba(245,197,66,.55),0 10px 20px rgba(0,0,0,.3)}
   .machine-btn.boosted-double{border-color:#f05656;box-shadow:0 0 0 2.5px rgba(240,86,86,.75),0 10px 20px rgba(0,0,0,.35)}
+  .machine-btn.boosted-quarter{border-color:#4ccb7d;box-shadow:0 0 0 2px rgba(76,203,125,.55),0 10px 20px rgba(0,0,0,.3)}
   .deal-badge{
     position:absolute;top:-11px;right:-5px;z-index:2;pointer-events:none;
     font-size:12.5px;font-weight:900;letter-spacing:.04em;color:#3a2700;
@@ -621,6 +628,7 @@
     transform:rotate(4deg);white-space:nowrap;
   }
   .machine-btn.boosted-double .deal-badge{background:linear-gradient(180deg,#f05656,#b91c1c);color:#fff;border-color:#ffb3b3;font-size:14px}
+  .machine-btn.boosted-quarter .deal-badge{background:linear-gradient(180deg,#bbf7d0,#4ccb7d);color:#06280f;border-color:#dcfce7}
   .deal-badge[hidden]{display:none}
   .deal-tag{
     display:inline-block;margin:9px auto 0;font-weight:900;font-size:15.5px;color:#3a2700;
@@ -628,6 +636,7 @@
     border-radius:999px;padding:6px 18px;box-shadow:0 5px 14px rgba(0,0,0,.35);
   }
   .deal-tag.double-tag{background:linear-gradient(180deg,#f05656,#b91c1c);color:#fff;border-color:#ffb3b3}
+  .deal-tag.quarter-tag{background:linear-gradient(180deg,#bbf7d0,#4ccb7d);color:#06280f;border-color:#dcfce7}
   .deal-tag[hidden]{display:none}
   .stat-box.biggest{border-color:var(--gold2);background:rgba(245,197,66,.2)}
   .stats-grid{grid-template-columns:repeat(7,1fr)}
@@ -683,7 +692,7 @@
       <span class="deal-clock" id="dealCountdown">New deal in --:--</span>
     </div>
     <p class="deal-intro">This hour only: <b>win on these games and your payout is multiplied!</b>
-      One game pays <b>2&times;</b>, four games pay <b>1.5&times;</b>. Tap a game to play it &mdash; new games every hour.</p>
+      One game pays <b>2&times;</b>, four games pay <b>1.5&times;</b>, four more pay <b>1.25&times;</b>. Tap a game to play it &mdash; new games every hour.</p>
     <div class="deal-groups">
       <div class="deal-group double">
         <div class="deal-mult">&#9733; 2&times; pay &mdash; best deal</div>
@@ -692,6 +701,10 @@
       <div class="deal-group">
         <div class="deal-mult">1.5&times; pay</div>
         <div class="deal-games" id="dealHalf"></div>
+      </div>
+      <div class="deal-group quarter">
+        <div class="deal-mult">1.25&times; pay</div>
+        <div class="deal-games" id="dealQuarter"></div>
       </div>
     </div>
   </section>
@@ -1169,7 +1182,8 @@
 
   /* ---------- special deal: hourly payout boost ----------
      Same rotation for every player, picked from the clock hour:
-     one game pays 2x winnings, four games pay 1.5x, for one hour.
+     one game pays 2x winnings, four games pay 1.5x, and four
+     other games pay 1.25x, for one hour.
      Then a new set rotates in. Boost multiplies winning payouts
      only (a push / bet-back is not multiplied). */
   var DEAL_NAMES = {
@@ -1201,22 +1215,27 @@
   function dealForHour(hour){
     /* 2x game steps by 7 through the list: every game gets its turn
        once in 20 hours, never twice in a row. The four 1.5x games
-       are shuffled fresh each hour. */
+       and the next four 1.25x games are shuffled fresh each hour,
+       so no game is in two tiers at once. */
     var dbl = DEAL_IDS[((hour * 7) % DEAL_IDS.length + DEAL_IDS.length) % DEAL_IDS.length];
-    var half = dealShuffle(hour).filter(function(id){ return id !== dbl; }).slice(0, 4);
-    return { hour:hour, double:dbl, half:half };
+    var rest = dealShuffle(hour).filter(function(id){ return id !== dbl; });
+    return { hour:hour, double:dbl, half:rest.slice(0, 4), quarter:rest.slice(4, 8) };
   }
   function currentDeal(){ return dealForHour(Math.floor(Date.now() / 3600000)); }
   function dealBoost(gameId){
     var d = currentDeal();
     if(d.double === gameId) return 2;
     if(d.half.indexOf(gameId) >= 0) return 1.5;
+    if(d.quarter.indexOf(gameId) >= 0) return 1.25;
     return 1;
   }
   function dealBoostForMsg(msgId){
     return dealBoost(String(msgId || "").replace(/^msg-/, ""));
   }
-  function dealLabel(boost){ return boost === 2 ? "2\u00d7" : boost === 1.5 ? "1.5\u00d7" : ""; }
+  function dealLabel(boost){
+    return boost === 2 ? "2\u00d7" : boost === 1.5 ? "1.5\u00d7" :
+           boost === 1.25 ? "1.25\u00d7" : "";
+  }
 
   /* ---------- sound ---------- */
   var audioCtx = null;
@@ -2093,12 +2112,13 @@
     panel.insertBefore(tag, h2.nextSibling);
   });
   var lastDealHour = -1;
-  function dealChip(id, isDouble){
+  function dealChip(id, boost){
     var b = document.createElement("button");
-    b.className = "deal-chip" + (isDouble ? " double-chip" : "");
-    b.textContent = DEAL_NAMES[id] + (isDouble ? " \u2014 2\u00d7" : " \u2014 1.5\u00d7");
+    b.className = "deal-chip" + (boost === 2 ? " double-chip" :
+                                boost === 1.25 ? " quarter-chip" : "");
+    b.textContent = DEAL_NAMES[id] + " \u2014 " + dealLabel(boost);
     b.setAttribute("aria-label", "Play " + DEAL_NAMES[id] + ", special deal " +
-      (isDouble ? "2 times" : "1.5 times") + " pay this hour");
+      dealLabel(boost).replace("\u00d7", " times") + " pay this hour");
     b.addEventListener("click", function(){
       sndClick();
       selectMachine(id);
@@ -2116,10 +2136,11 @@
   function renderDealUI(){
     var deal = currentDeal();
     lastDealHour = deal.hour;
-    var dbl = $("dealDouble"), half = $("dealHalf");
-    dbl.innerHTML = ""; half.innerHTML = "";
-    dbl.appendChild(dealChip(deal.double, true));
-    deal.half.forEach(function(id){ half.appendChild(dealChip(id, false)); });
+    var dbl = $("dealDouble"), half = $("dealHalf"), quarter = $("dealQuarter");
+    dbl.innerHTML = ""; half.innerHTML = ""; quarter.innerHTML = "";
+    dbl.appendChild(dealChip(deal.double, 2));
+    deal.half.forEach(function(id){ half.appendChild(dealChip(id, 1.5)); });
+    deal.quarter.forEach(function(id){ quarter.appendChild(dealChip(id, 1.25)); });
     nav.querySelectorAll(".machine-btn").forEach(function(btn){
       var boost = dealBoost(btn.dataset.game);
       var badge = btn.querySelector(".deal-badge");
@@ -2127,11 +2148,13 @@
       badge.textContent = boost > 1 ? dealLabel(boost) + " PAY" : "";
       btn.classList.toggle("boosted", boost === 1.5);
       btn.classList.toggle("boosted-double", boost === 2);
+      btn.classList.toggle("boosted-quarter", boost === 1.25);
     });
     document.querySelectorAll(".deal-tag").forEach(function(tag){
       var boost = dealBoost(tag.dataset.game);
       tag.hidden = boost === 1;
-      tag.className = "deal-tag" + (boost === 2 ? " double-tag" : "");
+      tag.className = "deal-tag" + (boost === 2 ? " double-tag" :
+                                    boost === 1.25 ? " quarter-tag" : "");
       tag.textContent = boost > 1
         ? "Special deal this hour \u2014 wins pay " + dealLabel(boost) + "!"
         : "";
@@ -2144,7 +2167,7 @@
       renderDealUI();
       var deal = currentDeal();
       toast("New special deal!",
-            DEAL_NAMES[deal.double] + " pays 2\u00d7 this hour \u2014 4 more games pay 1.5\u00d7");
+            DEAL_NAMES[deal.double] + " pays 2\u00d7 this hour \u2014 4 games pay 1.5\u00d7, 4 more pay 1.25\u00d7");
       sndWin(false);
     }else{
       updateDealCountdown();
