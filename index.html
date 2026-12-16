@@ -1041,10 +1041,12 @@
     <p class="how">3 mines hide in the grid. Tap safe squares to grow your multiplier, cash out any time.</p>
     <div class="mines-grid" id="minesGrid"></div>
     <div class="pot-line">Multiplier: <b id="minesMult">&times;1.00</b></div>
+    <div class="pot-line" id="minesNoMinesLine" hidden>No mines! <b id="minesNoMinesTime">3:00</b> left</div>
     <div class="msg" id="msg-mines" aria-live="polite">Start a game!</div>
     <div class="controls">
       <button class="btn red big" id="minesStart">Start</button>
       <button class="btn green big" id="minesCash" disabled>Cash out</button>
+      <button class="btn big" id="minesNoMines">No mines for 3 mins</button>
     </div>
   </section>
 
@@ -3195,9 +3197,12 @@
     var bet = placeBet("msg-mines"); if(!bet) return;
     mines.live = true; mines.bet = bet; mines.safe = 0; mines.rawMult = 1;
     mines.mineSet = {}; mines.revealed = {};
-    while(Object.keys(mines.mineSet).length < 3) mines.mineSet[rand(25)] = true;
+    if(!minesNoMinesOn())
+      while(Object.keys(mines.mineSet).length < 3) mines.mineSet[rand(25)] = true;
     minesRender(false); sndClick();
-    setMsg("msg-mines", "Tap a square — dodge the 3 mines!");
+    setMsg("msg-mines", minesNoMinesOn()
+      ? "No mines! Every square is safe — tap away!"
+      : "Tap a square — dodge the 3 mines!");
   });
   $("minesGrid").addEventListener("click", function(e){
     var b = e.target.closest(".mine-tile"); if(!b || !mines.live || b.disabled) return;
@@ -3229,6 +3234,37 @@
     var amount = mines.bet * minesMult();
     minesRender(true);
     collect(amount, "msg-mines", "Cashed out at ×" + minesMult().toFixed(2) + "!", amount >= mines.bet*5, mines.bet);
+  });
+  /* No mines for 3 mins: every square is safe until the timer runs out */
+  var minesNoMinesUntil = 0, minesNoMinesTimer = 0;
+  function minesNoMinesOn(){ return Date.now() < minesNoMinesUntil; }
+  function minesNoMinesTick(){
+    var left = minesNoMinesUntil - Date.now();
+    if(left <= 0){
+      clearInterval(minesNoMinesTimer); minesNoMinesTimer = 0;
+      $("minesNoMinesLine").hidden = true;
+      var b = $("minesNoMines");
+      b.disabled = false; b.textContent = "No mines for 3 mins";
+      if(!mines.live) setMsg("msg-mines", "Mines are back! Start a game!");
+      return;
+    }
+    var s = Math.ceil(left / 1000);
+    var t = Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+    $("minesNoMinesTime").textContent = t;
+    $("minesNoMines").textContent = "No mines: " + t + " left";
+  }
+  $("minesNoMines").addEventListener("click", function(){
+    if(minesNoMinesOn()) return;
+    minesNoMinesUntil = Date.now() + 3 * 60 * 1000;
+    mines.mineSet = {}; /* clear the mines out of a live round too */
+    $("minesNoMinesLine").hidden = false;
+    $("minesNoMines").disabled = true;
+    minesNoMinesTick();
+    minesNoMinesTimer = setInterval(minesNoMinesTick, 250);
+    sndClick();
+    setMsg("msg-mines", mines.live
+      ? "No mines! Every square is safe for 3 mins!"
+      : "No mines for 3 mins! Press Start — every square is safe!", "win");
   });
   minesRender(false);
 
