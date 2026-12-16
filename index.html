@@ -576,6 +576,64 @@
   @media (prefers-color-scheme: dark){ .job-card[aria-pressed="true"] .job-badge{color:#7dff9a} }
   .jobs-note{margin:12px 0 0;color:var(--muted);font-weight:600;font-size:14px;line-height:1.45}
 
+  /* ---------- Special deal (hourly boost) ---------- */
+  .deal{
+    margin-top:16px;border-radius:20px;padding:16px 18px 18px;color:var(--cream);
+    background:radial-gradient(640px 260px at 50% -90px,rgba(245,197,66,.35),transparent 62%),
+               linear-gradient(180deg,#2b1220,#1c0f14);
+    border:3px solid var(--gold2);box-shadow:var(--shadow);
+  }
+  .deal-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .deal-head h2{font-family:"Limelight",serif;font-weight:400;margin:0;font-size:30px;color:var(--gold);letter-spacing:.04em}
+  .deal-clock{
+    margin-left:auto;font-weight:900;font-size:15px;font-variant-numeric:tabular-nums;
+    background:rgba(245,197,66,.16);border:2px solid var(--gold2);color:#ffe9a3;
+    border-radius:999px;padding:6px 15px;white-space:nowrap;
+  }
+  .deal-intro{margin:7px 0 13px;color:#f3d9c8;font-weight:700;font-size:15.5px;line-height:1.45}
+  .deal-groups{display:flex;gap:14px;flex-wrap:wrap;align-items:stretch}
+  .deal-group{
+    flex:1;min-width:min(260px,100%);border:2px solid rgba(245,197,66,.5);
+    border-radius:16px;padding:11px 13px 13px;background:rgba(0,0,0,.24);
+  }
+  .deal-group.double{flex:0 1 300px;border-color:var(--gold);background:rgba(217,54,54,.18)}
+  .deal-mult{font-weight:900;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#9fd3ab;margin-bottom:9px}
+  .deal-group.double .deal-mult{color:var(--gold);font-size:16px}
+  .deal-games{display:flex;flex-wrap:wrap;gap:9px}
+  .deal-chip{
+    font:inherit;font-weight:900;font-size:16px;cursor:pointer;min-height:48px;
+    border-radius:999px;padding:10px 19px;background:#fff6d8;color:#3a2700;
+    border:2.5px solid var(--gold2);box-shadow:0 4px 0 #8a5f00;transition:transform .08s;
+  }
+  .deal-chip:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5f00}
+  .deal-chip.double-chip{
+    font-size:19px;padding:12px 24px;color:#fff;border-color:#ffb3b3;
+    background:linear-gradient(180deg,#f05656,#b91c1c);box-shadow:0 4px 0 #6d0f0f;
+  }
+  .machine-btn{position:relative}
+  .machine-btn.boosted{border-color:var(--gold);box-shadow:0 0 0 2px rgba(245,197,66,.55),0 10px 20px rgba(0,0,0,.3)}
+  .machine-btn.boosted-double{border-color:#f05656;box-shadow:0 0 0 2.5px rgba(240,86,86,.75),0 10px 20px rgba(0,0,0,.35)}
+  .deal-badge{
+    position:absolute;top:-11px;right:-5px;z-index:2;pointer-events:none;
+    font-size:12.5px;font-weight:900;letter-spacing:.04em;color:#3a2700;
+    background:linear-gradient(180deg,#ffe9a3,var(--gold));border:2px solid #fff2c4;
+    border-radius:999px;padding:3px 10px;box-shadow:0 4px 10px rgba(0,0,0,.4);
+    transform:rotate(4deg);white-space:nowrap;
+  }
+  .machine-btn.boosted-double .deal-badge{background:linear-gradient(180deg,#f05656,#b91c1c);color:#fff;border-color:#ffb3b3;font-size:14px}
+  .deal-badge[hidden]{display:none}
+  .deal-tag{
+    display:inline-block;margin:9px auto 0;font-weight:900;font-size:15.5px;color:#3a2700;
+    background:linear-gradient(180deg,#ffe9a3,var(--gold));border:2px solid #fff2c4;
+    border-radius:999px;padding:6px 18px;box-shadow:0 5px 14px rgba(0,0,0,.35);
+  }
+  .deal-tag.double-tag{background:linear-gradient(180deg,#f05656,#b91c1c);color:#fff;border-color:#ffb3b3}
+  .deal-tag[hidden]{display:none}
+  .stat-box.biggest{border-color:var(--gold2);background:rgba(245,197,66,.2)}
+  .stats-grid{grid-template-columns:repeat(7,1fr)}
+  @media (max-width:760px){ .stats-grid{grid-template-columns:repeat(4,1fr)} .deal-clock{margin-left:0} }
+  @media (max-width:520px){ .stats-grid{grid-template-columns:repeat(3,1fr)} .deal-group.double{flex:1} }
+
   footer{margin-top:22px;text-align:center;color:var(--muted);font-weight:700;font-size:13.5px}
   .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
   .confetti i{position:absolute;top:-16px;width:10px;height:16px;border-radius:2px;animation:fall 2.4s ease-in forwards}
@@ -593,7 +651,7 @@
   <header class="marquee">
     <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <h1>Gambling Machines</h1>
-    <p>20 games &middot; fake chips &middot; jobs pay up to 1,500</p>
+    <p>20 games &middot; fake chips &middot; hourly special deals</p>
   </header>
 
   <div class="mini-bank" aria-hidden="true">
@@ -610,13 +668,32 @@
     <div class="stat"><div class="label">Your chips</div><div class="value gold" id="balance">1,000</div></div>
     <div class="stat"><div class="label">Bet per play</div><div class="value" id="betDisplay">25</div></div>
     <div class="stat"><div class="label">Last win</div><div class="value" id="lastWin">0</div></div>
-    <div class="stat"><div class="label">Biggest win</div><div class="value" id="bigWin">0</div></div>
+    <div class="stat"><div class="label">&#9733; Biggest win (saved)</div><div class="value" id="bigWin">0</div></div>
     <div class="stat"><div class="label">Job pay ready</div><div class="value gold" id="bankJobReady">0</div></div>
     <div class="spacer"></div>
     <button class="login-pill" id="loginPill" type="button">Guest &mdash; tap to sign in</button>
     <button class="btn ghost" id="jumpJobs">Jobs</button>
     <button class="btn ghost" id="jumpGames">Jump to games</button>
     <button class="btn ghost" id="soundBtn" aria-pressed="true">Sound on</button>
+  </section>
+
+  <section class="deal" id="dealSection" aria-label="Special deal this hour">
+    <div class="deal-head">
+      <h2>Special deal</h2>
+      <span class="deal-clock" id="dealCountdown">New deal in --:--</span>
+    </div>
+    <p class="deal-intro">This hour only: <b>win on these games and your payout is multiplied!</b>
+      One game pays <b>2&times;</b>, four games pay <b>1.5&times;</b>. Tap a game to play it &mdash; new games every hour.</p>
+    <div class="deal-groups">
+      <div class="deal-group double">
+        <div class="deal-mult">&#9733; 2&times; pay &mdash; best deal</div>
+        <div class="deal-games" id="dealDouble"></div>
+      </div>
+      <div class="deal-group">
+        <div class="deal-mult">1.5&times; pay</div>
+        <div class="deal-games" id="dealHalf"></div>
+      </div>
+    </div>
   </section>
 
   <section class="jobs" id="jobsSection" aria-label="Jobs to earn chips">
@@ -659,6 +736,7 @@
       <div class="stat-box"><div class="v" id="statWins">0</div><div class="l">Wins</div></div>
       <div class="stat-box"><div class="v" id="statWinPct">—</div><div class="l">Win rate</div></div>
       <div class="stat-box"><div class="v" id="statBestStreak">0</div><div class="l">Best streak</div></div>
+      <div class="stat-box biggest"><div class="v" id="statBigWin">0</div><div class="l">&#9733; Biggest win</div></div>
       <div class="stat-box"><div class="v" id="statWagered">0</div><div class="l">Chips bet</div></div>
       <div class="stat-box"><div class="v" id="statWon">0</div><div class="l">Chips won</div></div>
     </div>
@@ -666,7 +744,7 @@
     <div class="badges" id="badges"></div>
     <h3 class="profile-h">Recent results</h3>
     <ul class="history-list" id="historyList"></ul>
-    <p class="profile-note">Guest progress and job pay save on this device. Sign in with Google below to save everywhere and join the leaderboard.</p>
+    <p class="profile-note">Your biggest win is saved for good &mdash; on this device as a guest, and in your Google save when you sign in. It shows on the leaderboard too.</p>
   </section>
 
   <section class="account-board" aria-label="Account and leaderboard">
@@ -699,7 +777,7 @@
         <h2>Leaderboard</h2>
         <button class="btn ghost" id="boardRefresh">Refresh</button>
       </div>
-      <p class="board-note">Most chips wins. Sign in and your balance counts.</p>
+      <p class="board-note">Most chips wins. Each player&rsquo;s biggest win shows under their name. Sign in and yours counts.</p>
       <ol class="board-list" id="boardList"></ol>
       <p class="board-status" id="boardStatus" aria-live="polite">Loading leaderboard&hellip;</p>
     </div>
@@ -1033,7 +1111,7 @@
     </div>
   </section>
 
-  <footer>Fake chips only &mdash; nothing here is real money. Claim your daily bonus, work a job, level up, and unlock every badge. Out of chips? Collect your job pay.</footer>
+  <footer>Fake chips only &mdash; nothing here is real money. Claim your daily bonus, work a job, chase the hourly special deal, level up, and unlock every badge. Out of chips? Collect your job pay.</footer>
 </div>
 <div class="sheet-overlay" id="sheetOverlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -1058,6 +1136,87 @@
   function $(id){ return document.getElementById(id); }
   function fmt(n){ return Math.round(n).toLocaleString("en-US"); }
   function rand(n){ return Math.floor(Math.random()*n); }
+
+  /* ---------- biggest win: saved for good ----------
+     Kept in its own on-device save (guests and signed-in alike), in
+     the guest save, and in the cloud save / leaderboard row. Every
+     load merges with Math.max, so refresh or sign-in can never
+     shrink it. */
+  var BIGWIN_KEY = "gambling-machines-biggest-win-v1";
+  var persistedBigWin = 0;
+  function storedBigWin(){
+    try{
+      var n = parseInt(storageGet(BIGWIN_KEY), 10);
+      return isFinite(n) && n > 0 ? n : 0;
+    }catch(e){ return 0; }
+  }
+  function persistBigWin(){
+    if(bigWin > persistedBigWin){
+      persistedBigWin = bigWin;
+      try{ storageSet(BIGWIN_KEY, String(bigWin)); }catch(e){ /* private mode */ }
+    }
+  }
+  function noteBigWin(payout){
+    if(payout > bigWin){
+      var prev = bigWin;
+      bigWin = payout;
+      persistBigWin();
+      if(prev > 0 && payout >= 250)
+        toast("New biggest win! " + fmt(payout) + " chips",
+              "Saved \u2014 it stays on your profile and the leaderboard");
+    }
+  }
+
+  /* ---------- special deal: hourly payout boost ----------
+     Same rotation for every player, picked from the clock hour:
+     one game pays 2x winnings, four games pay 1.5x, for one hour.
+     Then a new set rotates in. Boost multiplies winning payouts
+     only (a push / bet-back is not multiplied). */
+  var DEAL_NAMES = {
+    slots:"Slots", roulette:"Roulette", blackjack:"Blackjack",
+    poker:"Video Poker", holdem:"Texas Hold'em", baccarat:"Baccarat",
+    craps:"Craps", plinko:"Plinko", wheel:"Prize Wheel", dice:"Dice",
+    keno:"Keno", scratch:"Scratch Cards", coin:"Coin Flip",
+    hilo:"Hi-Lo Cards", mines:"Mines", crash:"Crash Rocket",
+    bingo:"Bingo", war:"Casino War", sicbo:"Sic Bo",
+    threecard:"Three Card Poker"
+  };
+  var DEAL_IDS = Object.keys(DEAL_NAMES);
+  function dealShuffle(hour){
+    var seed = (Math.imul(hour, 2654435761) ^ 0x9e3779b9) >>> 0;
+    function rnd(){
+      seed = (seed + 0x6D2B79F5) >>> 0;
+      var t = seed;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    var ids = DEAL_IDS.slice();
+    for(var i = ids.length - 1; i > 0; i--){
+      var j = Math.floor(rnd() * (i + 1));
+      var tmp = ids[i]; ids[i] = ids[j]; ids[j] = tmp;
+    }
+    return ids;
+  }
+  function dealForHour(hour){
+    /* 2x game steps by 7 through the list: every game gets its turn
+       once in 20 hours, never twice in a row. The four 1.5x games
+       are shuffled fresh each hour. */
+    var dbl = DEAL_IDS[((hour * 7) % DEAL_IDS.length + DEAL_IDS.length) % DEAL_IDS.length];
+    var half = dealShuffle(hour).filter(function(id){ return id !== dbl; }).slice(0, 4);
+    return { hour:hour, double:dbl, half:half };
+  }
+  function currentDeal(){ return dealForHour(Math.floor(Date.now() / 3600000)); }
+  function dealBoost(gameId){
+    var d = currentDeal();
+    if(d.double === gameId) return 2;
+    if(d.half.indexOf(gameId) >= 0) return 1.5;
+    return 1;
+  }
+  function dealBoostForMsg(msgId){
+    return dealBoost(String(msgId || "").replace(/^msg-/, ""));
+  }
+  function dealLabel(boost){ return boost === 2 ? "2\u00d7" : boost === 1.5 ? "1.5\u00d7" : ""; }
 
   /* ---------- sound ---------- */
   var audioCtx = null;
@@ -1086,6 +1245,8 @@
     $("betDisplay").textContent = fmt(betChip);
     $("lastWin").textContent = fmt(lastWin);
     $("bigWin").textContent = fmt(bigWin);
+    $("statBigWin").textContent = fmt(bigWin);
+    persistBigWin(); /* biggest win saves on this device, always */
     $("miniBalance").textContent = fmt(balance);
     $("miniBet").textContent = fmt(betChip);
     var delta = Math.round(balance - prevBalance);
@@ -1117,16 +1278,19 @@
     return betChip;
   }
   function award(bet, mult, msgId, label){
-    var payout = Math.round(bet * mult);
+    var boost = mult > 1 ? dealBoostForMsg(msgId) : 1;
+    var effMult = mult * boost;
+    var payout = Math.round(bet * effMult);
+    if(boost > 1) label += " Special deal " + dealLabel(boost) + " pay!";
     balance += payout; lastWin = payout;
-    if(payout > bigWin) bigWin = payout;
+    noteBigWin(payout);
     updateBank();
-    recordResult(mult > 1 ? "win" : mult === 1 ? "push" : "loss",
-                 payout, bet, msgId, mult);
-    if(mult >= 5){ setMsg(msgId, label + "  +" + fmt(payout) + " chips!", "jackpot"); sndWin(true); confetti(); }
-    else if(mult > 1){ setMsg(msgId, label + "  +" + fmt(payout) + " chips!", "win"); sndWin(false); }
-    else if(mult === 1){ setMsg(msgId, label + "  Bet back: " + fmt(payout) + " chips.", "win"); sndWin(false); }
-    else if(mult > 0){ setMsg(msgId, label + "  Got " + fmt(payout) + " chips back.", ""); sndClick(); }
+    recordResult(payout > bet ? "win" : payout === bet ? "push" : "loss",
+                 payout, bet, msgId, effMult);
+    if(effMult >= 5){ setMsg(msgId, label + "  +" + fmt(payout) + " chips!", "jackpot"); sndWin(true); confetti(); }
+    else if(payout > bet){ setMsg(msgId, label + "  +" + fmt(payout) + " chips!", "win"); sndWin(false); }
+    else if(payout === bet && mult > 0){ setMsg(msgId, label + "  Bet back: " + fmt(payout) + " chips.", "win"); sndWin(false); }
+    else if(payout > 0){ setMsg(msgId, label + "  Got " + fmt(payout) + " chips back.", ""); sndClick(); }
     else { setMsg(msgId, label, "lose"); sndLose(); }
     return payout;
   }
@@ -1300,6 +1464,7 @@
     var decided = profile.wins + profile.losses;
     $("statWinPct").textContent = decided ? Math.round(profile.wins / decided * 100) + "%" : "—";
     $("statBestStreak").textContent = fmt(profile.bestStreak);
+    $("statBigWin").textContent = fmt(bigWin);
     $("statWagered").textContent = fmt(profile.wagered);
     $("statWon").textContent = fmt(profile.won);
     var unlocked = 0;
@@ -1451,14 +1616,16 @@
     }catch(e){ /* private mode: guest play still works this visit */ }
   }
   function restoreGuestState(){
+    bigWin = Math.max(bigWin, storedBigWin());
     try{
       var raw = storageGet(GUEST_KEY);
       var d = raw ? JSON.parse(raw) : null;
-      if(!d || typeof d !== "object") return;
+      if(!d || typeof d !== "object"){ persistBigWin(); return; }
       if(typeof d.balance === "number" && isFinite(d.balance))
         balance = Math.max(0, Math.round(d.balance));
       if(typeof d.bigWin === "number" && isFinite(d.bigWin))
-        bigWin = Math.max(0, Math.round(d.bigWin));
+        bigWin = Math.max(bigWin, Math.round(d.bigWin)); /* never shrinks */
+      persistBigWin();
       if(typeof d.lastWin === "number" && isFinite(d.lastWin))
         lastWin = Math.max(0, Math.round(d.lastWin));
       if(typeof d.bet === "number" && isFinite(d.bet))
@@ -1821,7 +1988,9 @@
       "<h3>Payouts</h3><ul>" +
       info.pays.map(function(s){ return "<li>"+s+"</li>"; }).join("") + "</ul>";
     $("sheetBody").innerHTML = html;
-    $("sheetBet").textContent = "Your bet right now: " + fmt(betChip) + " chips. You have " + fmt(balance) + " chips. Fake chips only!";
+    var dealB = dealBoost(key);
+    $("sheetBet").textContent = "Your bet right now: " + fmt(betChip) + " chips. You have " + fmt(balance) + " chips. Fake chips only!" +
+      (dealB > 1 ? " Special deal this hour: wins here pay " + dealLabel(dealB) + "!" : "");
     $("sheetOverlay").hidden = false;
     $("sheetPlay").focus();
   }
@@ -1890,21 +2059,97 @@
   MACHINES.forEach(function(m, i){
     var b = document.createElement("button");
     b.className = "machine-btn";
+    b.dataset.game = m[0];
     b.dataset.cat = {blackjack:"cards",poker:"cards",holdem:"cards",baccarat:"cards",
       hilo:"cards",war:"cards",threecard:"cards",slots:"wheels",roulette:"wheels",
       plinko:"wheels",wheel:"wheels",dice:"wheels",craps:"wheels",sicbo:"wheels",
       coin:"wheels",keno:"luck",scratch:"luck",mines:"luck",crash:"luck",bingo:"luck"}[m[0]] || "luck";
     b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
-    b.innerHTML = ICONS[m[0]] + "<span>" + m[1] + "</span><small>" + m[2] + "</small>";
+    b.innerHTML = ICONS[m[0]] + "<span>" + m[1] + "</span><small>" + m[2] + "</small>" +
+      '<span class="deal-badge" hidden></span>';
     b.addEventListener("click", function(){
       sndClick();
-      nav.querySelectorAll(".machine-btn").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-      MACHINES.forEach(function(mm){ $("panel-" + mm[0]).hidden = mm[0] !== m[0]; });
-      if(m[0] === "plinko") drawPlinko(null, -1);
+      selectMachine(m[0]);
       if(!seenInfo[m[0]]) openInfo(m[0]);
     });
     nav.appendChild(b);
   });
+
+  function selectMachine(id){
+    nav.querySelectorAll(".machine-btn").forEach(function(x){
+      x.setAttribute("aria-pressed", x.dataset.game === id ? "true" : "false");
+    });
+    MACHINES.forEach(function(mm){ $("panel-" + mm[0]).hidden = mm[0] !== id; });
+    if(id === "plinko") drawPlinko(null, -1);
+  }
+
+  /* Special-deal banner, game-button badges, and in-panel tags.
+     Re-renders itself when the hour rolls over. */
+  MACHINES.forEach(function(m){
+    var panel = $("panel-" + m[0]);
+    var tag = document.createElement("div");
+    tag.innerHTML = '<span class="deal-tag" data-game="' + m[0] + '" hidden></span>';
+    var h2 = panel.querySelector("h2");
+    panel.insertBefore(tag, h2.nextSibling);
+  });
+  var lastDealHour = -1;
+  function dealChip(id, isDouble){
+    var b = document.createElement("button");
+    b.className = "deal-chip" + (isDouble ? " double-chip" : "");
+    b.textContent = DEAL_NAMES[id] + (isDouble ? " \u2014 2\u00d7" : " \u2014 1.5\u00d7");
+    b.setAttribute("aria-label", "Play " + DEAL_NAMES[id] + ", special deal " +
+      (isDouble ? "2 times" : "1.5 times") + " pay this hour");
+    b.addEventListener("click", function(){
+      sndClick();
+      selectMachine(id);
+      $("panel-" + id).scrollIntoView({ block:"start" });
+    });
+    return b;
+  }
+  function updateDealCountdown(){
+    var ms = 3600000 - (Date.now() % 3600000);
+    var secs = Math.ceil(ms / 1000);
+    var mm = Math.floor(secs / 60), ss = secs % 60;
+    $("dealCountdown").textContent = "New deal in " + mm + ":" +
+      (ss < 10 ? "0" : "") + ss;
+  }
+  function renderDealUI(){
+    var deal = currentDeal();
+    lastDealHour = deal.hour;
+    var dbl = $("dealDouble"), half = $("dealHalf");
+    dbl.innerHTML = ""; half.innerHTML = "";
+    dbl.appendChild(dealChip(deal.double, true));
+    deal.half.forEach(function(id){ half.appendChild(dealChip(id, false)); });
+    nav.querySelectorAll(".machine-btn").forEach(function(btn){
+      var boost = dealBoost(btn.dataset.game);
+      var badge = btn.querySelector(".deal-badge");
+      badge.hidden = boost === 1;
+      badge.textContent = boost > 1 ? dealLabel(boost) + " PAY" : "";
+      btn.classList.toggle("boosted", boost === 1.5);
+      btn.classList.toggle("boosted-double", boost === 2);
+    });
+    document.querySelectorAll(".deal-tag").forEach(function(tag){
+      var boost = dealBoost(tag.dataset.game);
+      tag.hidden = boost === 1;
+      tag.className = "deal-tag" + (boost === 2 ? " double-tag" : "");
+      tag.textContent = boost > 1
+        ? "Special deal this hour \u2014 wins pay " + dealLabel(boost) + "!"
+        : "";
+    });
+    updateDealCountdown();
+  }
+  renderDealUI();
+  setInterval(function(){
+    if(Math.floor(Date.now() / 3600000) !== lastDealHour){
+      renderDealUI();
+      var deal = currentDeal();
+      toast("New special deal!",
+            DEAL_NAMES[deal.double] + " pays 2\u00d7 this hour \u2014 4 more games pay 1.5\u00d7");
+      sndWin(false);
+    }else{
+      updateDealCountdown();
+    }
+  }, 1000);
 
   $("gameFilters").addEventListener("click", function(e){
     var b = e.target.closest(".filter-btn"); if(!b) return;
@@ -2326,10 +2571,15 @@
   }
   function collect(amount, msgId, label, big, stake){
     amount = Math.round(amount);
-    balance += amount; lastWin = amount;
-    if(amount > bigWin) bigWin = amount;
-    updateBank();
     if(stake === undefined) stake = Math.round(amount / 2);
+    var boost = dealBoostForMsg(msgId);
+    if(boost > 1 && amount > stake){
+      amount = Math.round(amount * boost);
+      label += " Special deal " + dealLabel(boost) + " pay!";
+    }
+    balance += amount; lastWin = amount;
+    noteBigWin(amount);
+    updateBank();
     recordResult(amount > stake ? "win" : amount === stake ? "push" : "loss",
                  amount, stake, msgId);
     if(big){ setMsg(msgId, label + "  +" + fmt(amount) + " chips!", "jackpot"); sndWin(true); confetti(); }
@@ -3477,7 +3727,11 @@
         var d = row.data || {};
         balance = Math.max(0, Math.round(
           d.balance !== undefined ? d.balance : (row.money || 0)));
-        bigWin = Math.max(0, Math.round(d.biggestWin || row.territory || 0));
+        /* Biggest win merges: cloud, this device, and guest play all
+           count \u2014 signing in can never shrink it. */
+        bigWin = Math.max(bigWin, storedBigWin(),
+          Math.round(d.biggestWin || row.territory || 0));
+        persistBigWin();
         lastWin = Math.max(0, Math.round(d.lastWin || 0));
         if(d.bet) setBet(d.bet);
         if(d.profile) applyProfile(d.profile);
@@ -3486,6 +3740,8 @@
         updateBank(); renderProfile(); renderJobs();
         cloudStatus("Welcome back! Your saved chips loaded.");
       }else{
+        bigWin = Math.max(bigWin, storedBigWin());
+        persistBigWin();
         cloudStatus("Signed in! Your chips now save and count on the leaderboard.");
       }
       cloudReady = true;
