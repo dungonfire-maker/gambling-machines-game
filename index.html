@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Limelight&family=Archivo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
   button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
   body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
@@ -362,6 +363,28 @@
   .google-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
   .google-btn svg{width:21px;height:21px;flex:none}
   .google-btn[hidden]{display:none}
+  #googleSignInWrap[hidden]{display:none}
+  #gsiButton{min-height:44px;display:flex;align-items:center}
+  #gsiButton .gsi-loading{color:var(--muted);font-weight:700;font-size:14.5px}
+  .signin-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px}
+  .backup-signin{
+    font:inherit;font-weight:800;font-size:14px;cursor:pointer;min-height:44px;
+    background:transparent;color:var(--muted);border:0;padding:8px 4px;
+    text-decoration:underline;text-underline-offset:3px;
+  }
+  .signin-note{margin:0;color:var(--muted);font-weight:600;font-size:13.5px}
+  .login-pill{
+    font:inherit;font-weight:900;font-size:14.5px;cursor:pointer;min-height:44px;
+    border-radius:999px;padding:9px 18px;background:transparent;color:var(--muted);
+    border:2px dashed var(--line);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .login-pill.on{background:linear-gradient(180deg,#34d399,#15803d);color:#fff;border:2px solid #0b4d24}
+  #accountStatus.error{color:#b91c1c;font-weight:800}
+  #accountStatus.ok{color:#0b5c2a;font-weight:800}
+  @media (prefers-color-scheme: dark){
+    #accountStatus.error{color:#ffb3b3}
+    #accountStatus.ok{color:#7dff9a}
+  }
   .signed-box{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   .signed-box[hidden]{display:none}
   .avatar{
@@ -396,12 +419,170 @@
   .board-status{margin:8px 2px 2px;color:var(--muted);font-weight:700;font-size:14.5px;line-height:1.45}
   .board-status[hidden]{display:none}
 
+
+  /* ---------- Level, stats, achievements ---------- */
+  .bank{position:relative}
+  #balanceDelta{
+    position:absolute;top:8px;right:16px;font-weight:900;font-size:19px;opacity:0;pointer-events:none;
+  }
+  #balanceDelta.up{color:#159947}#balanceDelta.down{color:var(--red)}
+  #balanceDelta.show{animation:deltaFloat 1.6s ease both}
+  @keyframes deltaFloat{0%{opacity:0;transform:translateY(8px)}18%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+  .msg.pop{animation:msgPop .35s ease both}
+  @keyframes msgPop{0%{transform:scale(.92)}55%{transform:scale(1.06)}100%{transform:scale(1)}}
+  .mini-bank{display:none}
+  @media (max-width:760px){
+    .mini-bank{
+      display:flex;align-items:center;gap:14px;position:sticky;top:8px;z-index:40;margin-top:12px;
+      background:linear-gradient(180deg,#1c0f14,#2b1220);color:var(--cream);
+      border:2px solid var(--gold2);border-radius:999px;padding:9px 16px;
+      font-weight:900;font-size:15px;box-shadow:0 10px 22px rgba(0,0,0,.35);
+      font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;
+    }
+    .mini-bank b{color:var(--gold)}
+    .mini-bank .spacer{flex:1}
+    .bank .stat{min-width:calc(50% - 14px)}
+  }
+  .profile{
+    margin-top:16px;background:var(--panel);border:2px solid var(--line);border-radius:18px;
+    padding:16px 18px 18px;box-shadow:var(--shadow);
+  }
+  .profile-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .level-badge{
+    width:76px;height:76px;border-radius:50%;flex:none;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;color:#3a2700;
+    background:radial-gradient(circle at 35% 30%,#ffe9a3,var(--gold) 55%,var(--gold2));
+    border:3px dashed rgba(122,82,0,.65);box-shadow:0 8px 18px rgba(0,0,0,.3);
+  }
+  .level-badge span{font-size:32px;font-weight:900;line-height:1}
+  .level-badge small{font-size:9px;font-weight:900;letter-spacing:.24em}
+  .profile-main{flex:1;min-width:200px}
+  .profile-title{font-family:"Limelight",serif;font-size:26px;letter-spacing:.03em;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .streak-pill{
+    font-family:"Archivo",sans-serif;font-size:13px;font-weight:900;letter-spacing:.04em;
+    background:rgba(127,140,127,.18);color:var(--muted);border-radius:999px;padding:4px 13px;
+  }
+  .streak-pill.hot{background:linear-gradient(180deg,#f05656,#b91c1c);color:#fff}
+  .xp-bar{height:16px;border-radius:999px;background:rgba(127,140,127,.25);overflow:hidden;margin-top:8px;border:1.5px solid var(--line)}
+  .xp-bar i{display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--gold2),var(--gold),#ffe9a3);transition:width .6s ease}
+  .xp-text{margin-top:5px;color:var(--muted);font-weight:700;font-size:14px}
+  .stats-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:16px}
+  @media (max-width:760px){ .stats-grid{grid-template-columns:repeat(3,1fr)} }
+  @media (max-width:420px){ .stats-grid{grid-template-columns:repeat(2,1fr)} }
+  .stat-box{background:rgba(127,140,127,.12);border:1.5px solid var(--line);border-radius:13px;padding:9px 10px;text-align:center}
+  .stat-box .v{font-size:21px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
+  .stat-box .l{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .profile-h{margin:18px 0 9px;font-size:14px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+  .profile-h span{color:var(--gold2)}
+  @media (prefers-color-scheme: dark){ .profile-h span{color:var(--gold)} }
+  .badges{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+  @media (max-width:760px){ .badges{grid-template-columns:repeat(3,1fr)} }
+  @media (max-width:480px){ .badges{grid-template-columns:repeat(2,1fr)} }
+  .badge{border:2px solid var(--line);border-radius:13px;padding:9px 11px;opacity:.55;background:rgba(127,140,127,.08)}
+  .badge .b-name{font-weight:900;font-size:14.5px;line-height:1.2}
+  .badge .b-how{color:var(--muted);font-weight:600;font-size:12.5px;line-height:1.3;margin-top:2px}
+  .badge.on{opacity:1;border-color:var(--gold2);background:rgba(245,197,66,.18)}
+  .badge.on .b-name::before{content:"★ ";color:var(--gold2)}
+  .history-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+  .history-list li{
+    font-weight:800;font-size:13.5px;border-radius:999px;padding:5px 13px;
+    background:rgba(127,140,127,.14);border:1.5px solid var(--line);font-variant-numeric:tabular-nums;
+  }
+  .history-list li.win{color:#0b5c2a;border-color:#22c55e;background:rgba(34,197,94,.14)}
+  .history-list li.lose{color:#b91c1c;border-color:#fca5a5;background:rgba(217,54,54,.1)}
+  @media (prefers-color-scheme: dark){
+    .history-list li.win{color:#7dff9a}.history-list li.lose{color:#ffb3b3}
+  }
+  .profile-note{margin:14px 0 0;color:var(--muted);font-weight:600;font-size:13.5px}
+  .filter-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px;align-items:center}
+  .filter-row .filter-label{font-weight:900;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+  .filter-btn{
+    font:inherit;font-weight:900;font-size:14.5px;cursor:pointer;border-radius:999px;padding:10px 18px;min-height:44px;
+    background:var(--panel);color:var(--ink);border:2px solid var(--line);transition:all .12s;
+  }
+  .filter-btn[aria-pressed="true"]{background:linear-gradient(180deg,#ffd95e,var(--gold2));color:#3a2700;border-color:var(--gold2)}
+  .machine-btn[hidden]{display:none}
+  .toast{
+    position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,140%);z-index:70;max-width:min(92vw,480px);text-align:center;
+    background:linear-gradient(180deg,#2b1220,#1c0f14);color:var(--cream);
+    border:2.5px solid var(--gold);border-radius:16px;padding:13px 22px;
+    font-weight:900;font-size:16.5px;box-shadow:0 18px 40px rgba(0,0,0,.5);
+    transition:transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:none;
+  }
+  .toast.show{transform:translate(-50%,0)}
+  .toast small{display:block;color:var(--gold);font-size:13px;font-weight:800;margin-top:2px}
+
+  /* ---------- Jobs ---------- */
+  .jobs{
+    margin-top:16px;background:var(--panel);border:2px solid var(--line);border-radius:18px;
+    padding:16px 18px 18px;box-shadow:var(--shadow);
+  }
+  .jobs-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .jobs-head h2{font-family:"Limelight",serif;font-weight:400;margin:0;font-size:28px;letter-spacing:.04em}
+  .job-pill{
+    font-size:13px;font-weight:900;letter-spacing:.03em;border-radius:999px;padding:5px 14px;
+    background:linear-gradient(180deg,#ffd95e,var(--gold2));color:#3a2700;
+  }
+  .jobs-intro{margin:8px 0 14px;color:var(--muted);font-weight:600;font-size:15.5px;line-height:1.5;max-width:760px}
+  .jobs-intro b{color:var(--ink)}
+  .job-pay{
+    display:flex;align-items:center;gap:18px;flex-wrap:wrap;border-radius:16px;padding:16px 18px;color:var(--cream);
+    background:radial-gradient(520px 220px at 20% -60px,rgba(245,197,66,.25),transparent 60%),
+               linear-gradient(180deg,var(--felt),var(--felt2));
+    border:2.5px solid #0a2e18;box-shadow:inset 0 0 0 2px rgba(245,197,66,.35);
+  }
+  .job-pay-main{flex:1;min-width:min(320px,100%)}
+  .job-pay-label{font-size:11.5px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#9fd3ab}
+  .job-ready{font-size:clamp(36px,8vw,50px);font-weight:900;line-height:1.05;color:var(--gold);font-variant-numeric:tabular-nums}
+  .job-ready small{font-size:17px;color:#d8ecd9;font-weight:800}
+  .job-bar{height:17px;border-radius:999px;background:rgba(0,0,0,.38);border:1.5px solid rgba(245,197,66,.55);overflow:hidden;margin-top:9px}
+  .job-bar i{display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--gold2),var(--gold),#ffe9a3);transition:width .8s ease}
+  .job-status{margin-top:9px;font-weight:900;font-size:16.5px;color:#fff}
+  .job-rate{margin-top:3px;font-weight:700;font-size:14.5px;color:#d8ecd9;line-height:1.45}
+  .job-notice{
+    margin-top:10px;background:rgba(245,197,66,.18);border:1.5px solid var(--gold2);color:#ffe9a3;
+    border-radius:12px;padding:9px 13px;font-weight:800;font-size:15px;
+  }
+  .job-notice[hidden]{display:none}
+  .job-collect{font-size:19px;padding:16px 34px;white-space:nowrap}
+  .job-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  @media (max-width:560px){
+    .job-list{grid-template-columns:repeat(2,1fr)}
+    .job-card:last-child{grid-column:span 2}
+    .job-collect{width:100%}
+  }
+  .job-card{
+    font:inherit;text-align:left;cursor:pointer;border-radius:16px;padding:13px 14px;min-height:132px;
+    background:rgba(127,140,127,.1);color:var(--ink);border:2.5px solid var(--line);
+    display:flex;flex-direction:column;gap:3px;transition:transform .1s,border-color .15s;
+  }
+  .job-card:hover:not(:disabled){transform:translateY(-2px)}
+  .job-card:disabled{cursor:not-allowed;opacity:.55}
+  .job-card[aria-pressed="true"]{border-color:var(--gold2);background:rgba(245,197,66,.2);box-shadow:0 0 0 2px var(--gold2)}
+  .job-icon{
+    width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 35% 30%,#ffe9a3,var(--gold) 55%,var(--gold2));color:#5c3d00;margin-bottom:4px;
+  }
+  .job-icon svg{width:26px;height:26px}
+  .job-name{font-weight:900;font-size:16.5px;line-height:1.2}
+  .job-pay-rate{font-weight:800;font-size:14px;color:var(--gold2)}
+  @media (prefers-color-scheme: dark){ .job-pay-rate{color:var(--gold)} }
+  .job-away{font-weight:600;font-size:13px;color:var(--muted);line-height:1.35}
+  .job-badge{margin-top:auto;padding-top:7px;font-weight:900;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .job-card[aria-pressed="true"] .job-badge{color:#0b5c2a}
+  @media (prefers-color-scheme: dark){ .job-card[aria-pressed="true"] .job-badge{color:#7dff9a} }
+  .jobs-note{margin:12px 0 0;color:var(--muted);font-weight:600;font-size:14px;line-height:1.45}
+
   footer{margin-top:22px;text-align:center;color:var(--muted);font-weight:700;font-size:13.5px}
   .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
   .confetti i{position:absolute;top:-16px;width:10px;height:16px;border-radius:2px;animation:fall 2.4s ease-in forwards}
   @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.15}}
   @media (prefers-reduced-motion: reduce){
-    .bulbs i,.die.rolling{animation:none}
+    .bulbs i,.die.rolling,.msg.pop,#balanceDelta.show{animation:none}
+    .toast,.xp-bar i,.job-bar i{transition:none}
     .spin-anim{transition-duration:.4s}
   }
 </style>
@@ -412,27 +593,97 @@
   <header class="marquee">
     <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <h1>Gambling Machines</h1>
-    <p>20 games &middot; fake chips &middot; no real money</p>
+    <p>20 games &middot; fake chips &middot; jobs pay up to 1,500</p>
   </header>
 
+  <div class="mini-bank" aria-hidden="true">
+    <span>Chips <b id="miniBalance">1,000</b></span>
+    <span>Bet <b id="miniBet">25</b></span>
+    <span>Job pay <b id="miniJob">0</b></span>
+    <span>Level <b id="miniLevel">1</b></span>
+    <span class="spacer"></span>
+    <span id="miniStreak"></span>
+  </div>
+
   <section class="bank" aria-label="Your chips">
+    <span id="balanceDelta" aria-hidden="true"></span>
     <div class="stat"><div class="label">Your chips</div><div class="value gold" id="balance">1,000</div></div>
     <div class="stat"><div class="label">Bet per play</div><div class="value" id="betDisplay">25</div></div>
     <div class="stat"><div class="label">Last win</div><div class="value" id="lastWin">0</div></div>
     <div class="stat"><div class="label">Biggest win</div><div class="value" id="bigWin">0</div></div>
+    <div class="stat"><div class="label">Job pay ready</div><div class="value gold" id="bankJobReady">0</div></div>
     <div class="spacer"></div>
+    <button class="login-pill" id="loginPill" type="button">Guest &mdash; tap to sign in</button>
+    <button class="btn ghost" id="jumpJobs">Jobs</button>
+    <button class="btn ghost" id="jumpGames">Jump to games</button>
     <button class="btn ghost" id="soundBtn" aria-pressed="true">Sound on</button>
-    <button class="btn ghost" id="resetBtn">Reset to 1,000</button>
+  </section>
+
+  <section class="jobs" id="jobsSection" aria-label="Jobs to earn chips">
+    <div class="jobs-head">
+      <h2>Jobs</h2>
+      <span class="job-pill">Make up to 1,500 chips</span>
+    </div>
+    <p class="jobs-intro">Pick a job and pay fills your pay box. <b>Stay on this page for full pay.</b>
+      Leave, and pay still grows &mdash; just <b>2.5&times; slower</b>. You can make <b>1,500 chips total</b> &mdash; even all in one day.
+      Then you are <b>fired for 3 days</b>. After 3 days, you can work and make another 1,500.</p>
+    <div class="job-pay">
+      <div class="job-pay-main">
+        <div class="job-pay-label">Ready to collect</div>
+        <div class="job-ready"><span id="jobReadyAmt">0</span> <small>/ 1,500 chips</small></div>
+        <div class="job-bar" role="progressbar" aria-label="Job pay box" aria-valuemin="0" aria-valuemax="1500" aria-valuenow="0" id="jobBar"><i id="jobBarFill"></i></div>
+        <div class="job-status" id="jobStatus" aria-live="polite">Pick a job to start earning.</div>
+        <div class="job-rate" id="jobRateLine">Full pay while you are here. Slower pay while you are away.</div>
+        <div class="job-rate" id="jobMadeLine">Made: 0 / 1,500 chips</div>
+        <div class="job-notice" id="jobNotice" hidden></div>
+      </div>
+      <button class="btn green job-collect" id="collectJobBtn" disabled>Collect pay</button>
+    </div>
+    <div class="job-list" id="jobList"></div>
+    <p class="jobs-note">Anyone can do any job. Switching jobs keeps the pay you already earned. Out of chips? Your job keeps paying &mdash; collect and play again.</p>
+  </section>
+
+
+  <section class="profile" aria-label="Your level, stats and achievements">
+    <div class="profile-top">
+      <div class="level-badge"><span id="levelNum">1</span><small>LEVEL</small></div>
+      <div class="profile-main">
+        <div class="profile-title"><span id="levelTitle">Rookie</span><span class="streak-pill" id="streakPill">No streak yet</span></div>
+        <div class="xp-bar" role="progressbar" aria-label="Experience progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="xpBar"><i id="xpFill"></i></div>
+        <div class="xp-text" id="xpText">Play any game to earn XP. Level up for bonus chips!</div>
+      </div>
+      <button class="btn" id="dailyBtn">Daily bonus +250</button>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="v" id="statPlayed">0</div><div class="l">Games played</div></div>
+      <div class="stat-box"><div class="v" id="statWins">0</div><div class="l">Wins</div></div>
+      <div class="stat-box"><div class="v" id="statWinPct">—</div><div class="l">Win rate</div></div>
+      <div class="stat-box"><div class="v" id="statBestStreak">0</div><div class="l">Best streak</div></div>
+      <div class="stat-box"><div class="v" id="statWagered">0</div><div class="l">Chips bet</div></div>
+      <div class="stat-box"><div class="v" id="statWon">0</div><div class="l">Chips won</div></div>
+    </div>
+    <h3 class="profile-h">Achievements <span id="achCount"></span></h3>
+    <div class="badges" id="badges"></div>
+    <h3 class="profile-h">Recent results</h3>
+    <ul class="history-list" id="historyList"></ul>
+    <p class="profile-note">Guest progress and job pay save on this device. Sign in with Google below to save everywhere and join the leaderboard.</p>
   </section>
 
   <section class="account-board" aria-label="Account and leaderboard">
-    <div class="account-card">
+    <div class="account-card" id="accountCard">
       <h2>Your account</h2>
-      <p id="accountStatus">Playing as guest. Sign in with Google to save your chips and join the leaderboard &mdash; guest play works too.</p>
-      <button class="google-btn" id="googleSignInBtn">
+      <p id="accountStatus" aria-live="polite">Playing as guest. Sign in with Google to save your chips and join the leaderboard &mdash; guest play works too.</p>
+      <div id="googleSignInWrap">
+      <div id="gsiButton"><span class="gsi-loading">Loading Google sign-in&hellip;</span></div>
+      <button class="google-btn" id="googleSignInBtn" hidden>
         <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
         Sign in with Google
       </button>
+      <div class="signin-row">
+        <button class="backup-signin" id="backupSignInBtn" type="button">Backup sign-in (popup)</button>
+        <p class="signin-note">Sign-in happens right here &mdash; you stay in this game.</p>
+      </div>
+      </div>
       <div class="signed-box" id="signedBox" hidden>
         <div class="avatar" id="signedAvatar" aria-hidden="true">G</div>
         <div class="signed-who">
@@ -464,13 +715,20 @@
       <div class="bet-total"><span id="betTotal">25</span> chips</div>
     </div>
     <div class="bet-quick">
-      <button class="btn ghost" id="betClear">Clear</button>
+      <button class="btn ghost" id="betClear">Min</button>
       <button class="btn ghost" id="betHalf">Half</button>
       <button class="btn ghost" id="betDouble">Double</button>
       <button class="btn ghost" id="betMax">All-in</button>
     </div>
   </section>
 
+  <div class="filter-row" id="gameFilters" aria-label="Filter games">
+    <span class="filter-label">Games</span>
+    <button class="filter-btn" data-filter="all" aria-pressed="true">All 20</button>
+    <button class="filter-btn" data-filter="cards" aria-pressed="false">Cards</button>
+    <button class="filter-btn" data-filter="wheels" aria-pressed="false">Wheels &amp; dice</button>
+    <button class="filter-btn" data-filter="luck" aria-pressed="false">Luck &amp; nerve</button>
+  </div>
   <nav class="machines" id="machineNav" aria-label="Pick a machine"></nav>
 
   <!-- SLOTS -->
@@ -775,7 +1033,7 @@
     </div>
   </section>
 
-  <footer>Fake chips only &mdash; nothing here is real money. Out of chips? Hit Reset for 1,000 more.</footer>
+  <footer>Fake chips only &mdash; nothing here is real money. Claim your daily bonus, work a job, level up, and unlock every badge. Out of chips? Collect your job pay.</footer>
 </div>
 <div class="sheet-overlay" id="sheetOverlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -788,13 +1046,14 @@
     </div>
   </div>
 </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="confetti" id="confetti" aria-hidden="true"></div>
 
 <script>
 (function(){
   "use strict";
   var CHIP_VALUES = [5,10,25,50,75,100,150];
-  var balance = 1000, betChip = 25, lastWin = 0, bigWin = 0, soundOn = true;
+  var balance = 1000, betChip = 25, lastWin = 0, bigWin = 0, soundOn = true, prevBalance = 1000;
 
   function $(id){ return document.getElementById(id); }
   function fmt(n){ return Math.round(n).toLocaleString("en-US"); }
@@ -827,23 +1086,43 @@
     $("betDisplay").textContent = fmt(betChip);
     $("lastWin").textContent = fmt(lastWin);
     $("bigWin").textContent = fmt(bigWin);
+    $("miniBalance").textContent = fmt(balance);
+    $("miniBet").textContent = fmt(betChip);
+    var delta = Math.round(balance - prevBalance);
+    if(delta !== 0){
+      var d = $("balanceDelta");
+      d.textContent = (delta > 0 ? "+" : "−") + fmt(Math.abs(delta));
+      d.className = (delta > 0 ? "up" : "down");
+      void d.offsetWidth; /* restart the float animation */
+      d.classList.add("show");
+      prevBalance = balance;
+    }
+    saveGuestState(); /* guest: chips save on this device */
     scheduleCloudSync(); /* signed-in: auto-save chips + leaderboard */
   }
   function setMsg(id, text, cls){
-    var el = $(id); el.textContent = text; el.className = "msg" + (cls ? " "+cls : "");
+    var el = $(id); el.textContent = text;
+    el.className = "msg" + (cls ? " "+cls : "");
+    void el.offsetWidth; /* restart the pop animation */
+    el.classList.add("pop");
   }
   function placeBet(msgId){
     if(balance < betChip){
-      setMsg(msgId, balance < 5 ? "Out of chips! Hit Reset for 1,000 more." : "Not enough chips for that bet — pick a smaller chip.", "lose");
+      setMsg(msgId, balance < 5 ? "Out of chips! Collect your job pay at the top, or pick a job to earn more." : "Not enough chips for that bet — pick a smaller chip, or collect your job pay.", "lose");
       sndLose(); return 0;
     }
-    balance -= betChip; updateBank(); return betChip;
+    balance -= betChip; updateBank();
+    trackPlay(msgId, betChip);
+    beep(520,.06,0,"triangle"); beep(780,.06,.05,"triangle"); /* chip clink */
+    return betChip;
   }
   function award(bet, mult, msgId, label){
     var payout = Math.round(bet * mult);
     balance += payout; lastWin = payout;
     if(payout > bigWin) bigWin = payout;
     updateBank();
+    recordResult(mult > 1 ? "win" : mult === 1 ? "push" : "loss",
+                 payout, bet, msgId, mult);
     if(mult >= 5){ setMsg(msgId, label + "  +" + fmt(payout) + " chips!", "jackpot"); sndWin(true); confetti(); }
     else if(mult > 1){ setMsg(msgId, label + "  +" + fmt(payout) + " chips!", "win"); sndWin(false); }
     else if(mult === 1){ setMsg(msgId, label + "  Bet back: " + fmt(payout) + " chips.", "win"); sndWin(false); }
@@ -864,11 +1143,579 @@
     }
   }
 
+
+  /* ---------- level, XP, streaks, stats, achievements ---------- */
+  var profile = { xp:0, played:0, wins:0, losses:0, streak:0, bestStreak:0,
+                  wagered:0, won:0, dailyDate:"", ach:{}, games:{}, history:[] };
+  var GAME_NAMES = {
+    "msg-slots":"Slots","msg-roulette":"Roulette","msg-blackjack":"Blackjack",
+    "msg-plinko":"Plinko","msg-wheel":"Prize Wheel","msg-dice":"Dice",
+    "msg-poker":"Video Poker","msg-holdem":"Texas Hold'em","msg-baccarat":"Baccarat",
+    "msg-craps":"Craps","msg-keno":"Keno","msg-scratch":"Scratch Cards",
+    "msg-coin":"Coin Flip","msg-hilo":"Hi-Lo","msg-mines":"Mines",
+    "msg-crash":"Crash Rocket","msg-bingo":"Bingo","msg-war":"Casino War",
+    "msg-sicbo":"Sic Bo","msg-threecard":"Three Card Poker"
+  };
+  function levelInfo(xp){
+    var level = 1, left = Math.max(0, Math.round(xp || 0)), need = 80;
+    while(left >= need){ left -= need; level++; need = 80 + (level - 1) * 40; }
+    var title = level >= 15 ? "Casino Legend" : level >= 10 ? "Casino Star" :
+      level >= 7 ? "High Roller" : level >= 5 ? "Sharp" :
+      level >= 3 ? "Player" : level >= 2 ? "Regular" : "Rookie";
+    return { level:level, into:left, need:need, title:title };
+  }
+  function todayKey(){
+    var d = new Date();
+    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  }
+  function dailyAmount(){ return 200 + levelInfo(profile.xp).level * 50; }
+
+  var toastQueue = [], toastBusy = false;
+  function toast(main, sub){
+    toastQueue.push({ main:main, sub:sub || "" });
+    if(!toastBusy) nextToast();
+  }
+  function nextToast(){
+    var t = toastQueue.shift();
+    if(!t){ toastBusy = false; return; }
+    toastBusy = true;
+    var el = $("toast");
+    el.innerHTML = "";
+    el.appendChild(document.createTextNode(t.main));
+    if(t.sub){
+      var sm = document.createElement("small");
+      sm.textContent = t.sub; el.appendChild(sm);
+    }
+    el.classList.add("show");
+    setTimeout(function(){
+      el.classList.remove("show");
+      setTimeout(nextToast, 380);
+    }, 3000);
+  }
+
+  var ACHIEVEMENTS = [
+    ["first-win","First Win","Win any game", function(){ return profile.wins >= 1; }],
+    ["play-10","Getting Warm","Play 10 games", function(){ return profile.played >= 10; }],
+    ["play-50","Machine Regular","Play 50 games", function(){ return profile.played >= 50; }],
+    ["streak-3","On Fire","Win 3 in a row", function(){ return profile.bestStreak >= 3; }],
+    ["streak-5","Unstoppable","Win 5 in a row", function(){ return profile.bestStreak >= 5; }],
+    ["big-500","Big Payout","Win 500+ chips at once", function(){ return bigWin >= 500; }],
+    ["big-2000","Jackpot Hunter","Win 2,000+ chips at once", function(){ return bigWin >= 2000; }],
+    ["try-5","Explorer","Try 5 different games", function(){ return Object.keys(profile.games).length >= 5; }],
+    ["try-10","Casino Tourist","Try 10 different games", function(){ return Object.keys(profile.games).length >= 10; }],
+    ["try-20","Played Them All","Try all 20 games", function(){ return Object.keys(profile.games).length >= 20; }],
+    ["high-roller","High Roller","Bet 150+ chips on one play", function(){ return !!profile.ach._bet150; }],
+    ["level-5","Level 5","Reach level 5", function(){ return levelInfo(profile.xp).level >= 5; }],
+    ["rich","Chip Mountain","Hold 5,000+ chips", function(){ return balance >= 5000; }],
+    ["first-pay","First Paycheck","Collect job pay", function(){ return !!profile.ach._jobCollected; }],
+    ["full-pay-box","Full Pay Box","Collect a full 1,500 from a job", function(){ return !!profile.ach._jobFull; }]
+  ];
+  var checkingAch = false;
+  function checkAchievements(){
+    if(checkingAch) return;
+    checkingAch = true;
+    ACHIEVEMENTS.forEach(function(a){
+      if(profile.ach[a[0]] || !a[3]()) return;
+      profile.ach[a[0]] = true;
+      balance += 25; /* badge bonus */
+      toast("Achievement unlocked: " + a[1], a[2] + "  ·  +25 bonus chips");
+      sndWin(false);
+    });
+    checkingAch = false;
+    updateBank();
+  }
+  function gainXp(amount){
+    var before = levelInfo(profile.xp).level;
+    profile.xp += amount;
+    var after = levelInfo(profile.xp).level;
+    if(after > before){
+      var reward = after * 100;
+      balance += reward;
+      toast("LEVEL UP! You are now level " + after,
+            levelInfo(profile.xp).title + "  ·  +" + fmt(reward) + " bonus chips");
+      sndWin(true); confetti(); updateBank();
+    }
+  }
+  function trackPlay(msgId, bet){
+    profile.played++;
+    profile.wagered += bet;
+    if(bet >= 150) profile.ach._bet150 = true;
+    if(GAME_NAMES[msgId]) profile.games[msgId] = true;
+    gainXp(8 + Math.min(22, Math.floor(bet / 10)));
+    checkAchievements();
+    renderProfile();
+  }
+  function trackWager(amount){
+    amount = Math.max(0, Math.round(amount));
+    if(!amount) return;
+    profile.wagered += amount;
+    if(amount >= 150) profile.ach._bet150 = true;
+    renderProfile();
+  }
+  function recordResult(state, payout, stake, msgId, mult){
+    payout = Math.round(payout || 0); stake = Math.round(stake || 0);
+    profile.won += payout;
+    if(state === "win"){
+      profile.wins++; profile.streak++;
+      if(profile.streak > profile.bestStreak) profile.bestStreak = profile.streak;
+      gainXp(mult ? 12 + Math.min(38, Math.round((mult - 1) * 10)) : 15);
+    }else if(state === "loss"){
+      profile.losses++; profile.streak = 0;
+      gainXp(3);
+    }else{
+      gainXp(5); /* push: streak survives */
+    }
+    profile.history.unshift({ g:GAME_NAMES[msgId] || "Game", net:payout - stake });
+    profile.history = profile.history.slice(0, 6);
+    checkAchievements();
+    renderProfile();
+  }
+  function renderProfile(){
+    var info = levelInfo(profile.xp);
+    $("levelNum").textContent = info.level;
+    $("levelTitle").textContent = info.title;
+    $("miniLevel").textContent = info.level;
+    var pct = Math.min(100, Math.round(info.into / info.need * 100));
+    $("xpFill").style.width = pct + "%";
+    $("xpBar").setAttribute("aria-valuenow", pct);
+    $("xpText").textContent = fmt(profile.xp) + " XP — " +
+      fmt(info.need - info.into) + " XP to level " + (info.level + 1) +
+      " (+" + fmt((info.level + 1) * 100) + " bonus chips)";
+    var pill = $("streakPill");
+    if(profile.streak >= 2){
+      pill.textContent = "Win streak ×" + profile.streak;
+      pill.className = "streak-pill hot";
+      $("miniStreak").textContent = "Streak ×" + profile.streak;
+    }else if(profile.streak === 1){
+      pill.textContent = "1 win — keep it going!";
+      pill.className = "streak-pill";
+      $("miniStreak").textContent = "";
+    }else{
+      pill.textContent = "No streak yet";
+      pill.className = "streak-pill";
+      $("miniStreak").textContent = "";
+    }
+    $("statPlayed").textContent = fmt(profile.played);
+    $("statWins").textContent = fmt(profile.wins);
+    var decided = profile.wins + profile.losses;
+    $("statWinPct").textContent = decided ? Math.round(profile.wins / decided * 100) + "%" : "—";
+    $("statBestStreak").textContent = fmt(profile.bestStreak);
+    $("statWagered").textContent = fmt(profile.wagered);
+    $("statWon").textContent = fmt(profile.won);
+    var unlocked = 0;
+    $("badges").innerHTML = ACHIEVEMENTS.map(function(a){
+      var on = !!profile.ach[a[0]];
+      if(on) unlocked++;
+      return '<div class="badge' + (on ? " on" : "") + '"><div class="b-name">' +
+        a[1] + '</div><div class="b-how">' + a[2] + "</div></div>";
+    }).join("");
+    $("achCount").textContent = unlocked + " / " + ACHIEVEMENTS.length;
+    $("historyList").innerHTML = profile.history.length
+      ? profile.history.map(function(h){
+          var cls = h.net > 0 ? "win" : h.net < 0 ? "lose" : "";
+          var sign = h.net > 0 ? "+" : h.net < 0 ? "−" : "±";
+          return '<li class="' + cls + '">' + esc(h.g || "Game") + " " + sign + fmt(Math.abs(h.net || 0)) + "</li>";
+        }).join("")
+      : "<li>Play a game — your last results show up here.</li>";
+    var daily = $("dailyBtn");
+    if(profile.dailyDate === todayKey()){
+      daily.disabled = true;
+      daily.textContent = "Bonus claimed — back tomorrow";
+    }else{
+      daily.disabled = false;
+      daily.textContent = "Daily bonus +" + fmt(dailyAmount());
+    }
+    saveGuestState();
+    renderJobs();
+  }
+  $("dailyBtn").addEventListener("click", function(){
+    if(profile.dailyDate === todayKey()) return;
+    profile.dailyDate = todayKey();
+    var amount = dailyAmount();
+    balance += amount;
+    gainXp(20);
+    toast("Daily bonus claimed!", "+" + fmt(amount) + " chips — come back tomorrow for more");
+    sndWin(true); confetti();
+    updateBank(); checkAchievements(); renderProfile();
+  });
+  $("jumpGames").addEventListener("click", function(){
+    sndClick();
+    $("gameFilters").scrollIntoView({ behavior:"smooth", block:"start" });
+  });
+  function profileForSave(){
+    return { xp:profile.xp, played:profile.played, wins:profile.wins,
+      losses:profile.losses, streak:profile.streak, bestStreak:profile.bestStreak,
+      wagered:profile.wagered, won:profile.won, dailyDate:profile.dailyDate,
+      ach:profile.ach, games:profile.games, history:profile.history };
+  }
+  function applyProfile(d){
+    if(!d || typeof d !== "object") return;
+    ["xp","played","wins","losses","streak","bestStreak","wagered","won"].forEach(function(k){
+      if(typeof d[k] === "number" && isFinite(d[k])) profile[k] = Math.max(0, Math.round(d[k]));
+    });
+    if(typeof d.dailyDate === "string") profile.dailyDate = d.dailyDate;
+    if(d.ach && typeof d.ach === "object") profile.ach = d.ach;
+    if(d.games && typeof d.games === "object") profile.games = d.games;
+    if(Array.isArray(d.history)) profile.history = d.history.slice(0, 6);
+    renderProfile();
+  }
+  renderProfile();
+
+  /* ---------- jobs: 3 basic jobs, make up to 1,500 total ----------
+     Full pay while this page is open and visible. Away (page closed,
+     tab hidden, device asleep) pay still grows at 0.4x speed — that is
+     2.5x slower — worked out from the saved timestamp on return.
+     A player can always work until they have made 1,500 total in the
+     current period (collected + ready counts, even all in one day).
+     At 1,500 they are fired: jobs stop for 3 days, then a fresh
+     1,500 opens up. Guest job + chips persist on this device;
+     signed-in players also save the job in their cloud save. */
+  var JOB_CAP = 1500; /* max made per period, and pay-box size */
+  var JOB_FIRED_MS = 3 * 24 * 60 * 60 * 1000; /* fired for 3 days */
+  var JOB_AWAY_FACTOR = 0.4; /* 1 / 2.5 — away pay is 2.5x slower */
+  var JOB_KEY = "gambling-machines-job-v1";
+  var GUEST_KEY = "gambling-machines-guest-v1";
+  /* Just 3 basic jobs — anyone can start any of them. */
+  var JOBS = [
+    { id:"lemonade", name:"Lemonade Stand", rate:60,
+      icon:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 18h32l-4-9H12z"/><path d="M12 18v20h24V18"/><path d="M8 38h32"/><circle cx="24" cy="28" r="4.5"/></svg>' },
+    { id:"paper", name:"Paper Route", rate:90,
+      icon:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="10" width="27" height="30" rx="3"/><path d="M34 16h5a3 3 0 0 1 3 3v18a4 4 0 0 1-4 4"/><path d="M13 18h15M13 25h15M13 32h9"/></svg>' },
+    { id:"carwash", name:"Car Wash", rate:120,
+      icon:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 32l4-13a4 4 0 0 1 4-3h18a4 4 0 0 1 4 3l4 13"/><path d="M5 32h38v7H5z"/><circle cx="14" cy="39" r="3.5"/><circle cx="34" cy="39" r="3.5"/></svg>' }
+  ];
+  var jobState = { jobId:"", stored:0, lastAt:Date.now(), totalCollected:0,
+                   periodMade:0, firedUntil:0 };
+  var jobReady = false, guestReady = false;
+  var jobChangedSinceLoad = false, jobLoadSnapshotLastAt = 0;
+  var jobNotice = "";
+
+  function jobById(id){
+    for(var i=0;i<JOBS.length;i++) if(JOBS[i].id === id) return JOBS[i];
+    return null;
+  }
+  function currentJob(){ return jobById(jobState.jobId); }
+  function awayRate(job){ return Math.round(job.rate * JOB_AWAY_FACTOR); }
+  function normalizeJob(d){
+    if(!d || typeof d !== "object") return null;
+    /* Older saves with a removed job keep their pay on the Car Wash. */
+    var id = jobById(d.jobId) ? d.jobId :
+      (d.jobId === "foodtruck" || d.jobId === "casino") ? "carwash" : "";
+    if(!id) return null;
+    var stored = Math.min(JOB_CAP, Math.max(0,
+      typeof d.stored === "number" && isFinite(d.stored) ? d.stored : 0));
+    var lastAt = typeof d.lastAt === "number" && isFinite(d.lastAt) && d.lastAt > 0
+      ? d.lastAt : Date.now();
+    /* Older saves have no period count: the pay in the box counts. */
+    var periodMade = Math.min(JOB_CAP, Math.max(0,
+      typeof d.periodMade === "number" && isFinite(d.periodMade)
+        ? d.periodMade : stored));
+    var firedUntil = typeof d.firedUntil === "number" &&
+      isFinite(d.firedUntil) && d.firedUntil > 0 ? d.firedUntil : 0;
+    if(periodMade >= JOB_CAP && !firedUntil)
+      firedUntil = lastAt + JOB_FIRED_MS;
+    return {
+      jobId: id, stored: stored, lastAt: lastAt,
+      totalCollected: Math.max(0, Math.round(d.totalCollected || 0)),
+      periodMade: periodMade, firedUntil: firedUntil
+    };
+  }
+  function jobFired(now){
+    return jobState.periodMade >= JOB_CAP &&
+      jobState.firedUntil > (now || Date.now());
+  }
+  function jobWaitText(ms){
+    var mins = Math.ceil(ms / 60000);
+    if(mins < 1) return "less than 1 minute";
+    if(mins < 60) return mins + (mins === 1 ? " minute" : " minutes");
+    var hours = Math.floor(mins / 60), remMins = mins % 60;
+    if(hours < 24)
+      return hours + (hours === 1 ? " hour" : " hours") +
+        (remMins ? " " + remMins + (remMins === 1 ? " minute" : " minutes") : "");
+    var days = Math.floor(hours / 24), remHours = hours % 24;
+    return days + (days === 1 ? " day" : " days") +
+      (remHours ? " " + remHours + (remHours === 1 ? " hour" : " hours") : "");
+  }
+  function saveJobLocal(){
+    try{ storageSet(JOB_KEY, JSON.stringify(jobState)); }catch(e){ /* storage helpers load later */ }
+  }
+  function saveGuestState(){
+    if(!guestReady) return;
+    if(typeof player !== "undefined" && player && player.signedIn) return;
+    try{
+      storageSet(GUEST_KEY, JSON.stringify({
+        balance: Math.round(balance), bigWin: Math.round(bigWin),
+        lastWin: Math.round(lastWin), bet: betChip,
+        profile: profileForSave(), savedAt: Date.now()
+      }));
+    }catch(e){ /* private mode: guest play still works this visit */ }
+  }
+  function restoreGuestState(){
+    try{
+      var raw = storageGet(GUEST_KEY);
+      var d = raw ? JSON.parse(raw) : null;
+      if(!d || typeof d !== "object") return;
+      if(typeof d.balance === "number" && isFinite(d.balance))
+        balance = Math.max(0, Math.round(d.balance));
+      if(typeof d.bigWin === "number" && isFinite(d.bigWin))
+        bigWin = Math.max(0, Math.round(d.bigWin));
+      if(typeof d.lastWin === "number" && isFinite(d.lastWin))
+        lastWin = Math.max(0, Math.round(d.lastWin));
+      if(typeof d.bet === "number" && isFinite(d.bet))
+        betChip = Math.max(5, Math.round(d.bet / 5) * 5);
+      if(d.profile) applyProfile(d.profile);
+      prevBalance = balance;
+    }catch(e){ /* corrupted guest save: start fresh */ }
+  }
+  /* Add pay for the time since the last checkpoint. mode "online" is
+     full pay, "away" is 2.5x slower, "auto" (the per-second tick)
+     treats a hidden tab or a long frozen gap (sleep) as away time.
+     Pay stops at 1,500 made in the period: that moment starts the
+     3-day fired wait, and time after the wait earns in a fresh
+     period — so a long time away is worked through in order. */
+  function accrueJob(now, mode){
+    now = now || Date.now();
+    var job = currentJob();
+    if(!job || now <= jobState.lastAt){ jobState.lastAt = now; return 0; }
+    var elapsed = (now - jobState.lastAt) / 1000;
+    var factor = mode === "online" ? 1 :
+      mode === "away" ? JOB_AWAY_FACTOR :
+      (document.hidden || elapsed > 5) ? JOB_AWAY_FACTOR : 1;
+    var perSec = job.rate / 60 * factor;
+    var before = jobState.stored;
+    var cursor = jobState.lastAt, remaining = elapsed, guard = 0;
+    while(remaining > 0.0001 && guard++ < 20){
+      if(jobState.periodMade >= JOB_CAP){
+        if(!jobState.firedUntil)
+          jobState.firedUntil = cursor + JOB_FIRED_MS;
+        if(cursor + remaining * 1000 < jobState.firedUntil){
+          cursor += remaining * 1000; remaining = 0; /* still fired */
+        }else{
+          /* The 3 days are up: fresh period, work again. */
+          remaining -= (jobState.firedUntil - cursor) / 1000;
+          cursor = jobState.firedUntil;
+          jobState.periodMade = 0;
+          jobState.firedUntil = 0;
+        }
+        continue;
+      }
+      var room = Math.min(JOB_CAP - jobState.periodMade,
+                          JOB_CAP - jobState.stored);
+      if(room <= 0){ cursor = now; remaining = 0; break; } /* box full */
+      var earn = Math.min(room, remaining * perSec);
+      jobState.stored += earn;
+      jobState.periodMade += earn;
+      var used = earn / perSec;
+      cursor += used * 1000;
+      remaining -= used;
+      if(jobState.periodMade >= JOB_CAP)
+        jobState.firedUntil = cursor + JOB_FIRED_MS; /* fired from here */
+      else break;
+    }
+    jobState.lastAt = now;
+    return jobState.stored - before;
+  }
+  function jobForSave(){
+    accrueJob(Date.now(), "auto");
+    return { jobId: jobState.jobId,
+             stored: Math.round(jobState.stored * 100) / 100,
+             lastAt: jobState.lastAt,
+             totalCollected: jobState.totalCollected,
+             periodMade: Math.round(jobState.periodMade * 100) / 100,
+             firedUntil: jobState.firedUntil };
+  }
+  /* Cloud job vs this device's job: whichever was checkpointed later
+     wins, then away pay is added up to now. A job picked or collected
+     on this page before the cloud save loaded is never overwritten. */
+  function applyCloudJob(d){
+    var cloud = normalizeJob(d);
+    if(!cloud || jobChangedSinceLoad) return;
+    if(cloud.lastAt < jobLoadSnapshotLastAt) return; /* this device is newer */
+    jobState = cloud;
+    var earned = accrueJob(Date.now(), "away");
+    if(earned >= 1)
+      jobNotice = "While you were away, your job earned +" +
+        fmt(Math.floor(earned)) + " chips. Tap Collect to take them!";
+    saveJobLocal();
+    renderJobs();
+  }
+  function renderJobs(){
+    if(!jobReady) return;
+    var job = currentJob();
+    var ready = Math.floor(jobState.stored);
+    var full = jobState.stored >= JOB_CAP;
+    $("jobReadyAmt").textContent = fmt(ready);
+    $("bankJobReady").textContent = fmt(ready);
+    $("miniJob").textContent = fmt(ready);
+    $("jobBarFill").style.width = (jobState.stored / JOB_CAP * 100) + "%";
+    $("jobBar").setAttribute("aria-valuenow", ready);
+    var collect = $("collectJobBtn");
+    collect.disabled = ready < 1;
+    collect.textContent = ready >= 1
+      ? "Collect " + fmt(ready) + " chips" : "Collect pay";
+    var fired = jobFired();
+    $("jobMadeLine").textContent = fired
+      ? "Made: 1,500 / 1,500 chips — maxed out!"
+      : "Made: " + fmt(Math.floor(jobState.periodMade)) +
+        " / 1,500 chips — you can make " +
+        fmt(Math.ceil(JOB_CAP - jobState.periodMade)) + " more";
+    if(fired){
+      $("jobStatus").textContent =
+        "You made 1,500 chips — you are fired! You can work again in " +
+        jobWaitText(jobState.firedUntil - Date.now()) + ".";
+      $("jobRateLine").textContent = ready >= 1
+        ? "Collect your pay below. Jobs start again after the wait."
+        : "Jobs start again after the wait. Then you can make another 1,500.";
+    }else if(!job){
+      $("jobStatus").textContent = ready >= 1
+        ? "You have pay to collect. Pick a job to keep earning."
+        : "Pick a job to start earning.";
+      $("jobRateLine").textContent =
+        "Full pay while you are here. Away pay is 2.5× slower. Make 1,500 total, then fired for 3 days.";
+    }else if(full){
+      $("jobStatus").textContent =
+        "Pay box is FULL — 1,500 chips! Collect it.";
+      $("jobRateLine").textContent = job.name + " · here: " + job.rate +
+        " chips a minute · away: " + awayRate(job) + " a minute (2.5× slower)";
+    }else{
+      var minsLeft = (JOB_CAP - jobState.periodMade) / job.rate;
+      $("jobStatus").textContent = "Working: " + job.name +
+        " — pay grows while you play.";
+      $("jobRateLine").textContent = "Here: " + job.rate +
+        " chips a minute · away: " + awayRate(job) +
+        " a minute (2.5× slower) · 1,500 made in about " +
+        (minsLeft < 1 ? "less than 1 minute" :
+          fmt(Math.ceil(minsLeft)) + (Math.ceil(minsLeft) === 1 ? " minute" : " minutes") +
+          " here");
+    }
+    var notice = $("jobNotice");
+    notice.hidden = !jobNotice;
+    notice.textContent = jobNotice;
+    $("jobList").querySelectorAll(".job-card").forEach(function(card){
+      var active = jobState.jobId === card.dataset.job;
+      card.disabled = fired;
+      card.setAttribute("aria-pressed", active && !fired ? "true" : "false");
+      card.querySelector(".job-badge").textContent = fired
+        ? "Fired — wait " + jobWaitText(jobState.firedUntil - Date.now())
+        : active ? "Working now" : "Start job";
+    });
+  }
+  JOBS.forEach(function(j){
+    var b = document.createElement("button");
+    b.className = "job-card";
+    b.dataset.job = j.id;
+    b.setAttribute("aria-pressed", "false");
+    b.setAttribute("aria-label", "Work at the " + j.name + ": " + j.rate +
+      " chips a minute here, " + awayRate(j) + " a minute away");
+    b.innerHTML = '<span class="job-icon" aria-hidden="true">' + j.icon + "</span>" +
+      '<span class="job-name">' + j.name + "</span>" +
+      '<span class="job-pay-rate">' + j.rate + " chips / min here</span>" +
+      '<span class="job-away">' + awayRate(j) + " / min away (2.5× slower)</span>" +
+      '<span class="job-badge">Start job</span>';
+    b.addEventListener("click", function(){
+      if(jobState.jobId === j.id){ sndClick(); return; }
+      accrueJob(Date.now(), "auto"); /* bank pay from the old job first */
+      jobState.jobId = j.id;
+      jobState.lastAt = Date.now();
+      jobChangedSinceLoad = true;
+      jobNotice = "";
+      sndClick();
+      saveJobLocal(); renderJobs(); saveGuestState();
+      scheduleCloudSync();
+      toast("You started: " + j.name,
+            j.rate + " chips a minute here · " + awayRate(j) + " a minute away");
+    });
+    $("jobList").appendChild(b);
+  });
+  $("collectJobBtn").addEventListener("click", function(){
+    accrueJob(Date.now(), "auto");
+    var amount = Math.floor(jobState.stored);
+    if(amount < 1){ renderJobs(); return; }
+    jobState.stored -= amount; /* keep the part-chip, keep earning */
+    jobState.totalCollected += amount;
+    jobChangedSinceLoad = true;
+    jobNotice = "";
+    balance += amount;
+    profile.ach._jobCollected = true;
+    if(amount >= JOB_CAP) profile.ach._jobFull = true;
+    gainXp(Math.min(40, Math.max(2, Math.floor(amount / 25))));
+    toast("Job pay collected!", "+" + fmt(amount) + " chips" +
+      (jobFired() ? " · fired — work again in " +
+        jobWaitText(jobState.firedUntil - Date.now()) : ""));
+    sndWin(amount >= 250);
+    if(amount >= 500) confetti();
+    saveJobLocal();
+    updateBank(); checkAchievements(); renderProfile(); renderJobs();
+  });
+  $("jumpJobs").addEventListener("click", function(){
+    sndClick();
+    $("jobsSection").scrollIntoView({ behavior:"smooth", block:"start" });
+  });
+
+  /* Restore guest chips/level and the job, then add away pay for the
+     time since the last visit (2.5x slower, 1,500 max, fired 3 days). */
+  restoreGuestState();
+  guestReady = true;
+  try{
+    var savedJob = normalizeJob(JSON.parse(storageGet(JOB_KEY) || "null"));
+    if(savedJob) jobState = savedJob;
+  }catch(e){ /* corrupted job save: start with no job */ }
+  jobLoadSnapshotLastAt = jobState.jobId ? jobState.lastAt : 0;
+  var awayEarned = jobState.jobId ? accrueJob(Date.now(), "away") : 0;
+  if(!jobState.jobId) jobState.lastAt = Date.now();
+  if(awayEarned >= 1)
+    jobNotice = "While you were away, your job earned +" +
+      fmt(Math.floor(awayEarned)) + " chips. Tap Collect to take them!";
+  jobReady = true;
+  renderJobs();
+  saveJobLocal();
+  saveGuestState();
+  if(awayEarned >= 5)
+    setTimeout(function(){
+      toast("Welcome back! Your job kept working",
+            "+" + fmt(Math.floor(awayEarned)) + " chips ready to collect");
+    }, 700);
+
+  /* Tick pay every second while the page is open. */
+  setInterval(function(){
+    if(!currentJob()) return;
+    accrueJob(Date.now(), "auto");
+    renderJobs();
+    saveJobLocal();
+  }, 1000);
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "hidden"){
+      accrueJob(Date.now(), "online"); /* full pay up to the moment you leave */
+      saveJobLocal(); saveGuestState();
+    }else{
+      var earned = accrueJob(Date.now(), "away");
+      if(earned >= 1)
+        jobNotice = "While you were away, your job earned +" +
+          fmt(Math.floor(earned)) + " chips. Tap Collect to take them!";
+      saveJobLocal(); renderJobs();
+    }
+  });
+  window.addEventListener("pagehide", function(){
+    accrueJob(Date.now(), "online");
+    saveJobLocal(); saveGuestState();
+    if(typeof player !== "undefined" && player && player.signedIn &&
+       typeof cloudReady !== "undefined" && cloudReady)
+      cloudSaveNow(true);
+  });
+  /* Signed-in: checkpoint job progress to the cloud every minute. */
+  setInterval(function(){
+    if(typeof player !== "undefined" && player && player.signedIn &&
+       typeof cloudReady !== "undefined" && cloudReady && currentJob())
+      cloudSaveNow(true);
+  }, 60000);
+
   /* ---------- custom chips + bet slider ---------- */
   var chipsBox = $("chips");
   function setBet(v){
     betChip = Math.max(5, Math.round(v/5)*5);
-    $("betSlider").value = Math.min(1000, betChip);
+    var slider = $("betSlider");
+    slider.max = Math.max(1000, betChip, Math.floor(balance/5)*5);
+    slider.value = betChip;
     $("betTotal").textContent = fmt(betChip);
     chipsBox.querySelectorAll(".chip").forEach(function(c){
       c.setAttribute("aria-pressed", parseInt(c.dataset.v,10) === betChip ? "true" : "false");
@@ -894,9 +1741,6 @@
     sndClick(); setBet(Math.max(5, Math.floor(balance/5)*5));
   });
 
-  $("resetBtn").addEventListener("click", function(){
-    balance = 1000; lastWin = 0; updateBank(); sndWin(false);
-  });
   $("soundBtn").addEventListener("click", function(){
     soundOn = !soundOn;
     this.textContent = soundOn ? "Sound on" : "Sound off";
@@ -1046,6 +1890,10 @@
   MACHINES.forEach(function(m, i){
     var b = document.createElement("button");
     b.className = "machine-btn";
+    b.dataset.cat = {blackjack:"cards",poker:"cards",holdem:"cards",baccarat:"cards",
+      hilo:"cards",war:"cards",threecard:"cards",slots:"wheels",roulette:"wheels",
+      plinko:"wheels",wheel:"wheels",dice:"wheels",craps:"wheels",sicbo:"wheels",
+      coin:"wheels",keno:"luck",scratch:"luck",mines:"luck",crash:"luck",bingo:"luck"}[m[0]] || "luck";
     b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
     b.innerHTML = ICONS[m[0]] + "<span>" + m[1] + "</span><small>" + m[2] + "</small>";
     b.addEventListener("click", function(){
@@ -1056,6 +1904,18 @@
       if(!seenInfo[m[0]]) openInfo(m[0]);
     });
     nav.appendChild(b);
+  });
+
+  $("gameFilters").addEventListener("click", function(e){
+    var b = e.target.closest(".filter-btn"); if(!b) return;
+    sndClick();
+    this.querySelectorAll(".filter-btn").forEach(function(x){
+      x.setAttribute("aria-pressed", x === b ? "true" : "false");
+    });
+    var f = b.dataset.filter;
+    nav.querySelectorAll(".machine-btn").forEach(function(x){
+      x.hidden = f !== "all" && x.dataset.cat !== f;
+    });
   });
 
   /* ================= SLOTS ================= */
@@ -1245,6 +2105,7 @@
   $("standBtn").addEventListener("click", function(){ if(handLive) dealerPlay(); });
   $("doubleBtn").addEventListener("click", function(){
     if(!handLive || balance < handBet) return;
+    trackWager(handBet);
     balance -= handBet; handBet *= 2; updateBank();
     player.push(deck.pop()); renderHands(true);
     if(handValue(player) > 21) endHand(0, "Bust with " + handValue(player) + "!");
@@ -1463,11 +2324,14 @@
     }
     return best;
   }
-  function collect(amount, msgId, label, big){
+  function collect(amount, msgId, label, big, stake){
     amount = Math.round(amount);
     balance += amount; lastWin = amount;
     if(amount > bigWin) bigWin = amount;
     updateBank();
+    if(stake === undefined) stake = Math.round(amount / 2);
+    recordResult(amount > stake ? "win" : amount === stake ? "push" : "loss",
+                 amount, stake, msgId);
     if(big){ setMsg(msgId, label + "  +" + fmt(amount) + " chips!", "jackpot"); sndWin(true); confetti(); }
     else { setMsg(msgId, label + "  +" + fmt(amount) + " chips!", "win"); sndWin(false); }
   }
@@ -1552,7 +2416,12 @@
   function hePay(p, amount){
     amount = Math.max(0, amount);
     he.contrib[p] += amount; he.pot += amount;
-    if(p === "you"){ balance -= Math.min(balance, amount); updateBank(); }
+    if(p === "you"){
+      var paid = Math.min(balance, amount);
+      he.totalPaid = (he.totalPaid || 0) + paid;
+      trackWager(paid);
+      balance -= paid; updateBank();
+    }
   }
   function heAct(p, action){
     var toCall = he.currentBet - he.contrib[p];
@@ -1609,8 +2478,9 @@
   }
   function heEnd(label, playerShare){
     he.live = false; heRender(); heButtons(false);
-    if(playerShare > 0) collect(playerShare, "msg-holdem", label, playerShare >= he.unit*8);
-    else { setMsg("msg-holdem", label, "lose"); sndLose(); }
+    if(playerShare > 0) collect(playerShare, "msg-holdem", label, playerShare >= he.unit*8, he.totalPaid || he.unit);
+    else { setMsg("msg-holdem", label, "lose"); sndLose();
+      recordResult("loss", 0, he.totalPaid || he.unit, "msg-holdem"); }
   }
   function heShowdown(){
     he.showdown = true;
@@ -1668,7 +2538,7 @@
   $("heDeal").addEventListener("click", function(){
     if(he.live) return;
     if(balance < betChip){
-      setMsg("msg-holdem", balance < 5 ? "Out of chips! Hit Reset for 1,000 more." : "Not enough chips for that ante — lower your bet.", "lose");
+      setMsg("msg-holdem", balance < 5 ? "Out of chips! Collect your job pay at the top, or pick a job to earn more." : "Not enough chips for that ante — lower your bet, or collect your job pay.", "lose");
       sndLose(); return;
     }
     he.live = true; he.showdown = false; he.street = 0; he.turn = 0;
@@ -1678,7 +2548,8 @@
     he.contrib = {you:0,ruby:0,ace:0}; he.acted = {you:false,ruby:false,ace:false};
     he.currentBet = 0; he.raises = 0; he.pot = 0;
     he.status = {ruby:"Anted " + fmt(he.unit), ace:"Anted " + fmt(he.unit)};
-    balance -= he.unit; he.pot += he.unit*3; updateBank();
+    balance -= he.unit; he.pot += he.unit*3; he.totalPaid = he.unit; updateBank();
+    trackPlay("msg-holdem", he.unit);
     $("heLog").textContent = "Everyone antes " + fmt(he.unit) + ". Pot is " + fmt(he.pot) + ".";
     setMsg("msg-holdem", "Cards dealt!");
     heRender(); heButtons(false); sndClick();
@@ -2006,7 +2877,7 @@
       var lost = hilo.pot; hilo.pot = 0;
       hiloRender();
       setMsg("msg-hilo", rankLabel(next.r) + "! Wrong way — pot of " + fmt(lost) + " gone.", "lose");
-      sndLose();
+      sndLose(); recordResult("loss", 0, hilo.bet, "msg-hilo");
       return;
     }
     var ways = higher ? 14 - cur : cur - 2;
@@ -2022,7 +2893,7 @@
     hilo.live = false;
     var amount = hilo.pot, bet = hilo.bet;
     hilo.pot = 0; hiloRender();
-    collect(amount, "msg-hilo", "Cashed out!", amount >= bet*5);
+    collect(amount, "msg-hilo", "Cashed out!", amount >= bet*5, bet);
   });
   hiloRender();
 
@@ -2064,6 +2935,7 @@
       minesRender(true);
       setMsg("msg-mines", "BOOM! That was a mine. Bet lost.", "lose");
       beep(140,.5,0,"sawtooth"); beep(90,.6,.15,"sawtooth");
+      recordResult("loss", 0, mines.bet, "msg-mines");
       return;
     }
     mines.rawMult *= (25 - mines.safe) / (22 - mines.safe);
@@ -2072,7 +2944,7 @@
     if(mines.safe >= 22){
       mines.live = false;
       minesRender(true);
-      collect(mines.bet * minesMult(), "msg-mines", "You cleared the whole board!", true);
+      collect(mines.bet * minesMult(), "msg-mines", "You cleared the whole board!", true, mines.bet);
       return;
     }
     minesRender(false);
@@ -2083,7 +2955,7 @@
     mines.live = false;
     var amount = mines.bet * minesMult();
     minesRender(true);
-    collect(amount, "msg-mines", "Cashed out at ×" + minesMult().toFixed(2) + "!", amount >= mines.bet*5);
+    collect(amount, "msg-mines", "Cashed out at ×" + minesMult().toFixed(2) + "!", amount >= mines.bet*5, mines.bet);
   });
   minesRender(false);
 
@@ -2128,6 +3000,7 @@
       $("crashCash").textContent = "Cash out";
       setMsg("msg-crash", "CRASHED at ×" + crash.point.toFixed(2) + "! Bet lost.", "lose");
       beep(160,.5,0,"sawtooth"); beep(80,.7,.15,"sawtooth");
+      recordResult("loss", 0, crash.bet, "msg-crash");
       return;
     }
     $("crashMult").textContent = "×" + crash.mult.toFixed(2);
@@ -2156,7 +3029,7 @@
     var amount = crash.bet * crash.mult, m = crash.mult;
     $("crashStart").disabled = false;
     this.disabled = true; this.textContent = "Cash out";
-    collect(amount, "msg-crash", "Cashed out at ×" + m.toFixed(2) + "!", m >= 5);
+    collect(amount, "msg-crash", "Cashed out at ×" + m.toFixed(2) + "!", m >= 5, crash.bet);
   });
 
   /* ================= BINGO ================= */
@@ -2260,15 +3133,17 @@
   $("warGo").addEventListener("click", function(){
     if(!war.tied || balance < war.bet) return;
     war.tied = false;
+    trackWager(war.bet);
     balance -= war.bet; updateBank();
     $("warDeal").disabled = false; this.disabled = true; $("warSurrender").disabled = true;
     war.deck.pop(); war.deck.pop(); war.deck.pop();
     var you = war.deck.pop(), dealer = war.deck.pop();
     warRender(you, dealer, false);
     beep(990,.12,0,"triangle");
-    if(you.r > dealer.r) collect(war.bet*3, "msg-war", "WAR WON! " + rankLabel(you.r) + " beats " + rankLabel(dealer.r) + "!", true);
-    else if(you.r === dealer.r) collect(war.bet*4, "msg-war", "Tied again in the war — bonus!", true);
-    else { setMsg("msg-war", "War lost — " + rankLabel(dealer.r) + " beats your " + rankLabel(you.r) + ".", "lose"); sndLose(); }
+    if(you.r > dealer.r) collect(war.bet*3, "msg-war", "WAR WON! " + rankLabel(you.r) + " beats " + rankLabel(dealer.r) + "!", true, war.bet*2);
+    else if(you.r === dealer.r) collect(war.bet*4, "msg-war", "Tied again in the war — bonus!", true, war.bet*2);
+    else { setMsg("msg-war", "War lost — " + rankLabel(dealer.r) + " beats your " + rankLabel(you.r) + ".", "lose"); sndLose();
+      recordResult("loss", 0, war.bet*2, "msg-war"); }
   });
 
   /* ================= SIC BO ================= */
@@ -2360,17 +3235,19 @@
   });
   $("tcpPlay").addEventListener("click", function(){
     if(!tcp.live || balance < tcp.bet) return;
+    trackWager(tcp.bet);
     balance -= tcp.bet; updateBank();
     tcp.live = false; tcpRender(false);
     var you = eval3(tcp.you), dealer = eval3(tcp.dealer);
     var qualifies = dealer.cat >= 1 || dealer.tb[0] >= 12;
     if(!qualifies){
-      collect(tcp.bet*3, "msg-threecard", "Dealer has " + dealer.name + " — doesn't qualify! Ante pays, Play bet back.", false);
+      collect(tcp.bet*3, "msg-threecard", "Dealer has " + dealer.name + " — doesn't qualify! Ante pays, Play bet back.", false, tcp.bet*2);
     } else {
       var cmp = cmpEval(you, dealer);
-      if(cmp > 0) collect(tcp.bet*4, "msg-threecard", "Your " + you.name + " beats " + dealer.name + "! Both bets pay!", tcp.bet*4 >= tcp.bet*4);
-      else if(cmp === 0) collect(tcp.bet*2, "msg-threecard", "Tie at " + you.name + " — bets back.", false);
-      else { setMsg("msg-threecard", "Dealer's " + dealer.name + " beats your " + you.name + ".", "lose"); sndLose(); }
+      if(cmp > 0) collect(tcp.bet*4, "msg-threecard", "Your " + you.name + " beats " + dealer.name + "! Both bets pay!", true, tcp.bet*2);
+      else if(cmp === 0) collect(tcp.bet*2, "msg-threecard", "Tie at " + you.name + " — bets back.", false, tcp.bet*2);
+      else { setMsg("msg-threecard", "Dealer's " + dealer.name + " beats your " + you.name + ".", "lose"); sndLose();
+        recordResult("loss", 0, tcp.bet*2, "msg-threecard"); }
     }
   });
 
@@ -2384,13 +3261,39 @@
      Game's weekly board and its game_data cloud save is never touched.
      If that partition cannot be created, it falls back to the current
      week, tagged data.game = "gambling-machines".
-     Session is in-memory only: refreshing signs you out, and signing
-     back in reloads your saved chips. Guest play always works. */
+     Sign-in state (the old bug: log in, page still said guest): the
+     session is persisted on this device and restored on load
+     (getSession + onAuthStateChange below).
+     PRIMARY sign-in is now Google Identity Services in this page:
+     the Google button / One Tap returns a Google ID token here, and
+     signInWithIdToken exchanges it with Supabase. No redirect, so it
+     does NOT depend on Supabase's redirect allowlist or on the
+     Territory Game page (the old OAuth popup fell back to that Site
+     URL, the hand-off back failed, and players saw "Sign-in didn't
+     finish"). The OAuth popup below is only a backup. Failures show
+     a plain error instead of silently staying guest. Guest play
+     always works. */
   var SUPABASE_URL = "https://niaxxuwaptbxjpnpvyzo.supabase.co";
   var SUPABASE_ANON_KEY = "sb_publishable_af4LnTXA_4ZWk7_xF4w-bg_0xmpTRz-";
+  /* Public Google OAuth client ID for this Supabase project's Google
+     provider (read from Supabase's own authorize redirect — it is the
+     same client Supabase uses, so ID tokens from it verify there).
+     Google Cloud must list this page's origin (on GitHub Pages:
+     https://dungonfire-maker.github.io) under the client's
+     Authorized JavaScript origins for the in-page button to work. */
+  var GOOGLE_CLIENT_ID =
+    "182671834876-ivd97t671d1vlcsi7btiu2tc6outris4.apps.googleusercontent.com";
+  var AUTH_STORAGE_KEY = "gambling-machines-auth-v1";
+  var PKCE_VERIFIER_KEY = "gambling-machines-pkce-verifier";
   var BOARD_WEEK_START = "2000-01-03", BOARD_WEEK_END = "2000-01-10";
   var player = { signedIn:false, userId:"", name:"", email:"",
-                 accessToken:"", refreshToken:"" };
+                 accessToken:"", refreshToken:"", expiresAt:0 };
+  var authListeners = [];
+  var authChannel = null;
+  var chipsLoadedFor = "";   /* userId whose saved chips are loaded */
+  var signInWatchTimer = null;
+  var gisReady = false, gisInitializing = false, gisNonceRaw = "";
+  var gisLoadTimer = null;
   var cloudReady = false;   /* saved chips loaded; safe to auto-save */
   var boardSeasonId = null, boardRows = [], boardLoaded = false;
   var cloudSaveTimer = null, cloudRefreshTimer = null;
@@ -2402,7 +3305,14 @@
     });
   }
   function supabaseBase(){ return SUPABASE_URL.replace(/\/$/, ""); }
-  function accountStatus(t){ $("accountStatus").textContent = t; }
+  function accountStatus(t, kind){
+    var el = $("accountStatus");
+    el.textContent = t;
+    el.className = kind || "";
+  }
+  function signInError(t){
+    accountStatus(t || "Sign-in didn't finish. Tap Sign in with Google to try again — guest play still works.", "error");
+  }
   function cloudStatus(t){ $("cloudStatus").textContent = t; }
   function boardStatus(t){
     var el = $("boardStatus"); el.textContent = t; el.hidden = !t;
@@ -2478,11 +3388,14 @@
     list.innerHTML = boardRows.slice(0, 10).map(function(row, i){
       var mine = player.signedIn && row.user_id === player.userId;
       var big = row.data && row.data.biggestWin ? row.data.biggestWin : row.territory;
+      var lvl = row.data && row.data.profile ? levelInfo(row.data.profile.xp).level : 0;
+      var sub = [lvl ? "Level " + lvl : "", big ? "Biggest win " + fmt(big) : ""]
+        .filter(Boolean).join(" · ");
       return '<li class="board-row' + (mine ? " me" : "") + '">'
         + '<span class="rank rank-' + (i + 1) + '">' + (i + 1) + '</span>'
         + '<span class="board-name">' + esc(row.display_name || "Player")
         + (mine ? " <small>(you)</small>" : "")
-        + (big ? '<small class="board-sub">Biggest win ' + fmt(big) + '</small>' : "")
+        + (sub ? '<small class="board-sub">' + sub + '</small>' : "")
         + '</span>'
         + '<span class="board-chips">' + fmt(row.money || 0)
         + '<small> chips</small></span></li>';
@@ -2508,17 +3421,24 @@
     });
   }
   function saveSignature(){
-    return [balance, bigWin, lastWin, betChip, player.name].join("|");
+    return [balance, bigWin, lastWin, betChip, player.name,
+      profile.xp, profile.played, profile.wins, profile.losses,
+      profile.streak, profile.bestStreak, profile.wagered, profile.won,
+      profile.dailyDate, Object.keys(profile.ach).length,
+      Object.keys(profile.games).length,
+      jobState.jobId, jobState.totalCollected,
+      jobState.firedUntil].join("|");
   }
   function scheduleCloudSync(){
     if(!player.signedIn || !cloudReady) return;
     clearTimeout(cloudSaveTimer);
     cloudSaveTimer = setTimeout(cloudSaveNow, 1500);
   }
-  function cloudSaveNow(){
+  function cloudSaveNow(force){
     if(!player.signedIn || !cloudReady || cloudSaving) return Promise.resolve();
     var sig = saveSignature();
-    if(sig === lastSavedSig) return Promise.resolve();
+    /* force checkpoints ticking job pay even when nothing else changed */
+    if(!force && sig === lastSavedSig) return Promise.resolve();
     cloudSaving = true;
     cloudStatus("Saving your chips…");
     return ensureBoardSeason().then(function(seasonId){
@@ -2529,7 +3449,8 @@
           money: Math.round(balance), territory: Math.round(bigWin),
           data: { game: "gambling-machines", balance: Math.round(balance),
                   biggestWin: Math.round(bigWin), lastWin: Math.round(lastWin),
-                  bet: betChip },
+                  bet: betChip, profile: profileForSave(),
+                  job: jobForSave() },
           updated_at: new Date().toISOString()
         }, "resolution=merge-duplicates,return=minimal");
     }).then(function(){
@@ -2559,7 +3480,10 @@
         bigWin = Math.max(0, Math.round(d.biggestWin || row.territory || 0));
         lastWin = Math.max(0, Math.round(d.lastWin || 0));
         if(d.bet) setBet(d.bet);
-        updateBank();
+        if(d.profile) applyProfile(d.profile);
+        if(d.job) applyCloudJob(d.job); /* job pay + away earnings */
+        prevBalance = balance; /* no delta float for the loaded save */
+        updateBank(); renderProfile(); renderJobs();
         cloudStatus("Welcome back! Your saved chips loaded.");
       }else{
         cloudStatus("Signed in! Your chips now save and count on the leaderboard.");
@@ -2574,167 +3498,692 @@
       return fetchBoard();
     });
   }
+  /* ---------- Session persistence + auth state ---------- */
+  function storageGet(key){
+    try{ return window.localStorage.getItem(key); }catch(e){ return null; }
+  }
+  function storageSet(key, value){
+    try{ window.localStorage.setItem(key, value); }catch(e){ /* private mode */ }
+  }
+  function storageRemove(key){
+    try{ window.localStorage.removeItem(key); }catch(e){ /* ignore */ }
+  }
+  function currentSession(){
+    if(!player.signedIn) return null;
+    return { access_token: player.accessToken,
+             refresh_token: player.refreshToken,
+             expires_at: player.expiresAt,
+             user: { id: player.userId, email: player.email,
+                     user_metadata: { full_name: player.name } } };
+  }
+  function persistSession(){
+    var session = currentSession();
+    if(session) storageSet(AUTH_STORAGE_KEY, JSON.stringify(session));
+  }
+  function readStoredSession(){
+    try{
+      var raw = storageGet(AUTH_STORAGE_KEY);
+      var s = raw ? JSON.parse(raw) : null;
+      return (s && s.access_token && s.user && s.user.id) ? s : null;
+    }catch(e){ return null; }
+  }
+  function onAuthStateChange(callback){
+    authListeners.push(callback);
+    return { data: { subscription: { unsubscribe: function(){
+      authListeners = authListeners.filter(function(cb){ return cb !== callback; });
+    } } } };
+  }
+  function emitAuthState(event){
+    var session = currentSession();
+    authListeners.slice().forEach(function(cb){
+      try{ cb(event, session); }catch(e){ /* listener's problem */ }
+    });
+  }
+  function broadcastAuth(message){
+    try{
+      if(!authChannel && "BroadcastChannel" in window)
+        authChannel = new BroadcastChannel("gambling-machines-auth");
+      if(authChannel) authChannel.postMessage(message);
+    }catch(e){ /* storage event is the fallback */ }
+  }
+  function refreshSession(refreshToken){
+    return fetch(supabaseBase() + "/auth/v1/token?grant_type=refresh_token", {
+      method: "POST",
+      headers: { "Content-Type": "application/json",
+                 "apikey": SUPABASE_ANON_KEY },
+      body: JSON.stringify({ refresh_token: refreshToken })
+    }).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(data){
+        if(!r.ok || !data.access_token)
+          throw new Error("session ended");
+        return data;
+      });
+    });
+  }
+  /* Like supabase-js getSession(): the persisted session, refreshed
+     first if the access token has expired. */
+  function getSession(){
+    var stored = readStoredSession();
+    if(!stored) return Promise.resolve({ data: { session: currentSession() } });
+    var expiresAt = stored.expires_at || 0;
+    if(expiresAt && expiresAt * 1000 < Date.now() + 30000){
+      if(!stored.refresh_token){
+        storageRemove(AUTH_STORAGE_KEY);
+        return Promise.resolve({ data: { session: null } });
+      }
+      return refreshSession(stored.refresh_token).then(function(data){
+        stored.access_token = data.access_token;
+        if(data.refresh_token) stored.refresh_token = data.refresh_token;
+        stored.expires_at = Math.floor(Date.now() / 1000) +
+          (data.expires_in || 3600);
+        if(data.user) stored.user = data.user;
+        storageSet(AUTH_STORAGE_KEY, JSON.stringify(stored));
+        return { data: { session: stored } };
+      }).catch(function(){
+        storageRemove(AUTH_STORAGE_KEY);
+        return { data: { session: null }, expired: true };
+      });
+    }
+    return Promise.resolve({ data: { session: stored } });
+  }
   function scheduleTokenRefresh(expiresIn){
     clearTimeout(cloudRefreshTimer);
     if(!player.refreshToken) return;
     var ms = Math.max(30000, ((expiresIn || 3600) - 120) * 1000);
     cloudRefreshTimer = setTimeout(function(){
-      fetch(supabaseBase() + "/auth/v1/token?grant_type=refresh_token", {
-        method: "POST",
-        headers: { "Content-Type": "application/json",
-                   "apikey": SUPABASE_ANON_KEY },
-        body: JSON.stringify({ refresh_token: player.refreshToken })
-      }).then(function(r){ return r.json(); }).then(function(data){
-        if(!data || !data.access_token) throw new Error("session ended");
+      refreshSession(player.refreshToken).then(function(data){
         player.accessToken = data.access_token;
         if(data.refresh_token) player.refreshToken = data.refresh_token;
+        player.expiresAt = Math.floor(Date.now() / 1000) +
+          (data.expires_in || 3600);
+        persistSession();
+        emitAuthState("TOKEN_REFRESHED");
         scheduleTokenRefresh(data.expires_in);
       }).catch(function(){
         if(player.signedIn)
-          clearSignedIn("Session ended — sign in again. Guest is fine.");
+          clearSignedIn("Your sign-in expired. Tap Sign in with Google again — guest play still works.", true);
       });
     }, ms);
   }
-  function setSignedIn(user, accessToken, refreshToken, expiresIn){
+  function renderLoginState(){
+    var pill = $("loginPill");
+    if(player.signedIn){
+      pill.textContent = "Logged in as " + player.name;
+      pill.classList.add("on");
+      $("signedAvatar").textContent =
+        (player.name || "G").trim().charAt(0).toUpperCase() || "G";
+      $("signedName").textContent = "Logged in as " + player.name;
+      $("signedEmail").textContent =
+        player.email ? "Google · " + player.email : "Google account";
+      $("signedBox").hidden = false;
+      $("googleSignInWrap").hidden = true;
+      accountStatus("Logged in as " + player.name +
+        (player.email ? " (" + player.email + ")" : "") +
+        ". Your chips save automatically.", "ok");
+    }else{
+      pill.textContent = "Guest — tap to sign in";
+      pill.classList.remove("on");
+      $("signedBox").hidden = true;
+      $("googleSignInWrap").hidden = false;
+    }
+  }
+  function setSignedIn(user, accessToken, refreshToken, expiresIn, opts){
+    opts = opts || {};
     var meta = (user && user.user_metadata) || {};
     var email = (user && user.email) || "";
     var name = meta.full_name || meta.name ||
       (email ? email.split("@")[0] : "Player");
+    var sameSession = player.signedIn && accessToken &&
+      player.accessToken === accessToken && player.userId === (user && user.id);
     player = { signedIn: !!(accessToken && user && user.id),
                userId: (user && user.id) || "",
                name: String(name).slice(0, 40), email: email,
                accessToken: accessToken || "",
-               refreshToken: refreshToken || "" };
-    $("signedAvatar").textContent =
-      (player.name || "G").trim().charAt(0).toUpperCase() || "G";
-    $("signedName").textContent = player.name;
-    $("signedEmail").textContent = "Google" + (email ? " · " + email : "");
-    $("signedBox").hidden = false;
-    $("googleSignInBtn").hidden = true;
-    accountStatus("Signed in with Google. Your chips save automatically.");
-    scheduleTokenRefresh(expiresIn);
-    if(player.signedIn) loadSavedChips();
+               refreshToken: refreshToken || player.refreshToken || "",
+               expiresAt: opts.expiresAt ||
+                 Math.floor(Date.now() / 1000) + (expiresIn || 3600) };
+    if(!player.signedIn){
+      signInError("Backup sign-in didn't finish. Use the Sign in with Google button on this page — guest play still works.");
+      renderLoginState();
+      return;
+    }
+    persistSession();
+    renderLoginState();
+    emitAuthState("SIGNED_IN");
+    var left = player.expiresAt - Math.floor(Date.now() / 1000);
+    scheduleTokenRefresh(left > 0 ? left : expiresIn);
+    if(!sameSession && !opts.quiet)
+      toast("Logged in as " + player.name, "Your chips now save to the leaderboard");
+    if(chipsLoadedFor !== player.userId){
+      chipsLoadedFor = player.userId;
+      loadSavedChips();
+    }
   }
-  function clearSignedIn(message){
+  function adoptSession(session, opts){
+    if(!session || !session.access_token || !session.user) return false;
+    var left = session.expires_at
+      ? session.expires_at - Math.floor(Date.now() / 1000) : 3600;
+    setSignedIn(session.user, session.access_token,
+      session.refresh_token || "", left > 0 ? left : 3600,
+      { expiresAt: session.expires_at || 0,
+        quiet: !!(opts && opts.quiet) ||
+          (player.signedIn && player.userId === session.user.id) });
+    return player.signedIn;
+  }
+  function clearSignedIn(message, isError){
+    var wasSignedIn = player.signedIn;
     player = { signedIn:false, userId:"", name:"", email:"",
-               accessToken:"", refreshToken:"" };
+               accessToken:"", refreshToken:"", expiresAt:0 };
     cloudReady = false;
+    chipsLoadedFor = "";
     lastSavedSig = "";
     clearTimeout(cloudSaveTimer);
     clearTimeout(cloudRefreshTimer);
-    $("signedBox").hidden = true;
-    $("googleSignInBtn").hidden = false;
-    accountStatus(message ||
+    storageRemove(AUTH_STORAGE_KEY);
+    saveJobLocal();
+    saveGuestState(); /* keep playing as guest with these chips + job */
+    renderLoginState();
+    if(isError) signInError(message);
+    else accountStatus(message ||
       "Playing as guest. Sign in with Google to save your chips and join the leaderboard — guest play works too.");
     cloudStatus("");
+    if(wasSignedIn) emitAuthState("SIGNED_OUT");
     renderBoard();
   }
-  /* Google sign-in via Supabase Auth (OAuth popup). redirect_to sends
-     the popup back to this page; that address must be in Supabase
-     Auth's redirect allowlist (add
-     https://dungonfire-maker.github.io/gambling-machines-game/).
+  /* ---------- Primary: Google Identity Services, in this page ----------
+     The rendered Google button (and One Tap prompt) hand us a Google
+     ID token credential without leaving the page; we exchange it with
+     Supabase exactly like supabase-js signInWithIdToken({ provider:
+     "google", token: credential }) — POST /auth/v1/token?grant_type=
+     id_token. A fresh nonce is used per attempt: Google gets its
+     SHA-256 hash, Supabase gets the raw value to check it. */
+  function makeNonce(){
+    var bytes = new Uint8Array(24), out = "";
+    if(window.crypto && window.crypto.getRandomValues)
+      window.crypto.getRandomValues(bytes);
+    else for(var i = 0; i < bytes.length; i++)
+      bytes[i] = Math.floor(Math.random() * 256);
+    bytes.forEach(function(b){
+      out += ("0" + b.toString(16)).slice(-2);
+    });
+    return out;
+  }
+  function sha256Hex(text){
+    if(!(window.crypto && window.crypto.subtle &&
+         window.TextEncoder)) return Promise.resolve("");
+    return window.crypto.subtle.digest(
+      "SHA-256", new TextEncoder().encode(text)
+    ).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf), function(b){
+        return ("0" + b.toString(16)).slice(-2);
+      }).join("");
+    }).catch(function(){ return ""; });
+  }
+  function signInWithIdToken(opts){
+    opts = opts || {};
+    var body = { provider: opts.provider || "google",
+                 id_token: opts.token || opts.id_token || "" };
+    if(opts.nonce) body.nonce = opts.nonce;
+    return fetch(supabaseBase() + "/auth/v1/token?grant_type=id_token", {
+      method: "POST",
+      headers: { "Content-Type": "application/json",
+                 "apikey": SUPABASE_ANON_KEY },
+      body: JSON.stringify(body)
+    }).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(data){
+        if(!r.ok || !data.access_token){
+          var err = new Error(data.msg || data.message ||
+            data.error_description || "Google sign-in was rejected.");
+          err.status = r.status;
+          throw err;
+        }
+        return { data: data, error: null };
+      });
+    });
+  }
+  function handleGoogleCredential(response){
+    var credential = response && response.credential;
+    if(!credential){
+      signInError("Google sign-in didn't finish here. Tap Sign in with Google again, or use Backup sign-in — guest play still works.");
+      initGoogleSignIn(true);
+      return;
+    }
+    accountStatus("Finishing Google sign-in…");
+    var nonce = gisNonceRaw;
+    gisNonceRaw = ""; /* one use only */
+    signInWithIdToken({ provider: "google", token: credential,
+                        nonce: nonce || undefined })
+    .then(function(result){
+      var data = result.data;
+      if(data.user){
+        setSignedIn(data.user, data.access_token, data.refresh_token,
+          data.expires_in);
+        return player.signedIn;
+      }
+      return finishGoogleToken(data.access_token, data.refresh_token,
+        data.expires_in);
+    }).then(function(ok){
+      if(!ok) initGoogleSignIn(true); /* fresh nonce for the retry */
+    }).catch(function(err){
+      if(window.console) console.warn("Google ID-token sign-in failed:", err);
+      if(player.signedIn) return;
+      signInError("Google sign-in didn't finish here. Tap Sign in with Google again, or use Backup sign-in — guest play still works.");
+      initGoogleSignIn(true);
+    });
+  }
+  function gisAvailable(){
+    return !!(window.google && window.google.accounts &&
+              window.google.accounts.id);
+  }
+  function showCustomGoogleButton(){
+    /* GIS script blocked/offline: our own button retries GIS, then
+       falls back to the backup popup, so sign-in is never a dead end. */
+    if(player.signedIn) return;
+    $("gsiButton").innerHTML = "";
+    $("googleSignInBtn").hidden = false;
+  }
+  function initGoogleSignIn(force){
+    if(gisInitializing || (gisReady && !force)) return;
+    if(!gisAvailable()){
+      /* The async GIS script may still be loading: poll briefly. */
+      var tries = 0;
+      clearInterval(gisLoadTimer);
+      gisLoadTimer = setInterval(function(){
+        tries++;
+        if(gisAvailable()){
+          clearInterval(gisLoadTimer);
+          initGoogleSignIn(force);
+        }else if(tries >= 24){ /* ~6s */
+          clearInterval(gisLoadTimer);
+          showCustomGoogleButton();
+        }
+      }, 250);
+      return;
+    }
+    gisInitializing = true;
+    var raw = makeNonce();
+    sha256Hex(raw).then(function(hashed){
+      gisNonceRaw = hashed ? raw : "";
+      try{
+        window.google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: handleGoogleCredential,
+          nonce: hashed || undefined,
+          auto_select: false,
+          cancel_on_tap_outside: true,
+          itp_support: true
+        });
+        var holder = $("gsiButton");
+        holder.innerHTML = "";
+        window.google.accounts.id.renderButton(holder, {
+          type: "standard", theme: "outline", size: "large",
+          text: "signin_with", shape: "pill", logo_alignment: "left",
+          width: Math.min(320, Math.max(220, holder.clientWidth || 300))
+        });
+        gisReady = true;
+        $("googleSignInBtn").hidden = true;
+      }catch(err){
+        if(window.console) console.warn("Google sign-in init failed:", err);
+        gisReady = false;
+        showCustomGoogleButton();
+      }
+      gisInitializing = false;
+    });
+  }
+  function promptOneTap(userAsked){
+    if(player.signedIn) return;
+    if(!gisReady){ initGoogleSignIn(); return; }
+    try{
+      window.google.accounts.id.prompt(function(notification){
+        var shown = notification &&
+          !(notification.isNotDisplayed && notification.isNotDisplayed()) &&
+          !(notification.isSkippedMoment && notification.isSkippedMoment());
+        if(!shown && userAsked && !player.signedIn)
+          accountStatus("Tap the Sign in with Google button here to finish — guest play still works.");
+      });
+    }catch(e){ /* the rendered button still works */ }
+  }
+  function maybePromptOneTap(){
+    /* One Tap once per visit for guests; the button is always there. */
+    if(player.signedIn || readStoredSession()) return;
+    try{
+      if(window.sessionStorage.getItem("gambling-onetap-prompted")) return;
+      window.sessionStorage.setItem("gambling-onetap-prompted", "1");
+    }catch(e){ /* private mode: still prompt once this load */ }
+    setTimeout(function(){ promptOneTap(false); }, 900);
+  }
+  /* Backup only: Google sign-in via Supabase Auth (OAuth popup).
+     redirect_to sends
+     the popup back to this page — on GitHub Pages that is exactly
+     https://dungonfire-maker.github.io/gambling-machines-game/ —
+     and that address must be in Supabase Auth's redirect allowlist.
      Until it is added, Supabase returns the popup to the project
      Site URL (Territory Game, same github.io origin), which hands
-     the token back to this page — the message listener below accepts
-     that hand-off too, so sign-in works either way. */
+     the token back to this page; the message/storage listeners below
+     accept that hand-off too, so sign-in works either way. */
   function googleAuthorizeUrl(){
     var redirect = "";
     try{
-      if(window.location.origin && window.location.origin !== "null")
-        redirect = "&redirect_to=" + encodeURIComponent(
-          window.location.origin + window.location.pathname);
+      var target = window.location.hostname === "dungonfire-maker.github.io"
+        ? "https://dungonfire-maker.github.io/gambling-machines-game/"
+        : (window.location.origin && window.location.origin !== "null"
+            ? window.location.origin + window.location.pathname : "");
+      if(target) redirect = "&redirect_to=" + encodeURIComponent(target);
     }catch(e){ /* no redirect: Supabase uses its Site URL */ }
     return supabaseBase() + "/auth/v1/authorize?provider=google" + redirect;
   }
   function googleSignIn(){
+    /* Primary path stays on this page. Only if Google's in-page
+       sign-in cannot load at all do we use the backup popup. */
     sndClick();
-    accountStatus("Opening Google sign-in…");
-    var popup = window.open(googleAuthorizeUrl(), "gambling-google-signin",
-      "popup=yes,width=520,height=640");
+    if(gisReady){ promptOneTap(true); return; }
+    accountStatus("Loading Google sign-in…");
+    initGoogleSignIn();
+    var waited = 0;
+    var waitTimer = setInterval(function(){
+      waited += 250;
+      if(player.signedIn){ clearInterval(waitTimer); return; }
+      if(gisReady){
+        clearInterval(waitTimer);
+        accountStatus("Tap the Sign in with Google button here to finish — guest play still works.");
+        promptOneTap(true);
+      }else if(waited >= 3000){
+        clearInterval(waitTimer);
+        oauthFallbackSignIn();
+      }
+    }, 250);
+  }
+  function oauthFallbackSignIn(){
+    sndClick();
+    accountStatus("Opening Google sign-in… finish in the popup, then come back here.");
+    var popup = null;
+    try{
+      popup = window.open(googleAuthorizeUrl(), "gambling-google-signin",
+        "popup=yes,width=520,height=640");
+    }catch(e){ popup = null; }
     if(!popup){
       /* Popup blocked (some in-app browsers): give a tap-able link.
-         rel="opener" lets the finished tab report back to this page. */
+         rel="opener" lets the finished tab report back to this page,
+         and the stored session is picked up when you come back. */
       accountStatus("");
       var link = document.createElement("a");
       link.href = googleAuthorizeUrl();
       link.target = "_blank";
       link.rel = "opener";
-      link.textContent = "Tap here to sign in with Google";
+      link.textContent = "Tap here to sign in with Google, then come back to this tab";
       $("accountStatus").appendChild(link);
+      return;
     }
+    /* If the popup closes and no session arrived, say so plainly
+       instead of leaving "Opening…" / guest forever. */
+    clearInterval(signInWatchTimer);
+    var waited = 0;
+    signInWatchTimer = setInterval(function(){
+      waited += 500;
+      if(player.signedIn || waited > 180000){
+        clearInterval(signInWatchTimer);
+        return;
+      }
+      var closed = false;
+      try{ closed = popup.closed; }catch(e){ closed = false; }
+      if(closed){
+        clearInterval(signInWatchTimer);
+        setTimeout(function(){
+          if(player.signedIn) return;
+          if(adoptStoredSession()) return;
+          signInError("Backup sign-in didn't finish. Use the Sign in with Google button on this page — guest play still works.");
+        }, 700);
+      }
+    }, 500);
   }
-  function finishGoogleToken(accessToken, refreshToken, expiresIn){
-    accountStatus("Finishing Google sign-in…");
-    fetch(supabaseBase() + "/auth/v1/user", {
+  function fetchSupabaseUser(accessToken){
+    return fetch(supabaseBase() + "/auth/v1/user", {
       headers: { "apikey": SUPABASE_ANON_KEY,
                  "Authorization": "Bearer " + accessToken }
     }).then(function(r){
-      return r.json().then(function(data){
-        if(!r.ok) throw new Error(data.msg || data.message ||
-          "Could not load your account.");
+      return r.json().catch(function(){ return {}; }).then(function(data){
+        if(!r.ok){
+          var err = new Error(data.msg || data.message ||
+            "Could not load your account.");
+          err.status = r.status;
+          throw err;
+        }
         return data;
       });
-    }).then(function(user){
-      setSignedIn(user, accessToken, refreshToken, expiresIn);
-    }).catch(function(err){ clearSignedIn(err.message); });
+    });
   }
-  function handleAuthCallback(){
-    if(!window.location.hash || window.location.hash.length < 2) return;
-    var params = new URLSearchParams(window.location.hash.slice(1));
-    var error = params.get("error_description") || params.get("error");
-    var accessToken = params.get("access_token");
-    var refreshToken = params.get("refresh_token") || "";
-    var expiresIn = parseInt(params.get("expires_in"), 10) || 3600;
-    if(!error && !accessToken) return;
-    /* Take the token out of the address bar right away. */
-    if(window.history && window.history.replaceState){
-      window.history.replaceState(null, "",
-        window.location.pathname + window.location.search);
+  function finishGoogleToken(accessToken, refreshToken, expiresIn, expiresAt){
+    if(!accessToken){
+      signInError("Backup sign-in didn't finish. Use the Sign in with Google button on this page — guest play still works.");
+      return Promise.resolve(false);
     }
-    if(window.opener && window.opener !== window){
-      /* This is the sign-in popup/tab: hand the result to the game
-         page that opened it (same site only), then close. */
-      var handedOff = false;
-      try{
-        window.opener.postMessage(
-          { type: "gambling-google-auth", accessToken: accessToken || "",
-            refreshToken: refreshToken, expiresIn: expiresIn,
-            error: error || "" },
-          window.location.origin);
+    accountStatus("Finishing Google sign-in…");
+    return fetchSupabaseUser(accessToken).then(function(user){
+      setSignedIn(user, accessToken, refreshToken, expiresIn,
+        { expiresAt: expiresAt || 0 });
+      return player.signedIn;
+    }).catch(function(err){
+      if(window.console) console.warn("Google sign-in failed:", err);
+      /* Another tab may have already signed us in with this token. */
+      if(player.signedIn) return true;
+      clearSignedIn("Sign-in didn't finish. Tap Sign in with Google to try again — guest play still works.", true);
+      return false;
+    });
+  }
+  function exchangeCodeForSession(code){
+    accountStatus("Finishing Google sign-in…");
+    var verifier = storageGet(PKCE_VERIFIER_KEY) || "";
+    var body = { auth_code: code };
+    if(verifier) body.code_verifier = verifier;
+    return fetch(supabaseBase() + "/auth/v1/token?grant_type=pkce", {
+      method: "POST",
+      headers: { "Content-Type": "application/json",
+                 "apikey": SUPABASE_ANON_KEY },
+      body: JSON.stringify(body)
+    }).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(data){
+        if(!r.ok || !data.access_token) throw new Error("code exchange failed");
+        storageRemove(PKCE_VERIFIER_KEY);
+        if(data.user){
+          setSignedIn(data.user, data.access_token, data.refresh_token,
+            data.expires_in);
+          return player.signedIn;
+        }
+        return finishGoogleToken(data.access_token, data.refresh_token,
+          data.expires_in);
+      });
+    }).catch(function(err){
+      if(window.console) console.warn("Google sign-in code exchange failed:", err);
+      if(player.signedIn) return true; /* the other tab won the race */
+      clearSignedIn("Sign-in didn't finish. Tap Sign in with Google to try again — guest play still works.", true);
+      return false;
+    });
+  }
+  function handOffToOpener(payload){
+    var handedOff = false;
+    try{
+      if(window.opener && window.opener !== window){
+        window.opener.postMessage(payload, window.location.origin);
         handedOff = true;
-      }catch(e){ /* opener gone — sign in here instead */ }
-      accountStatus(error
-        ? "Google sign-in didn't finish. You can close this tab."
-        : "Signed in! You can close this tab.");
-      if(!error && accessToken)
-        finishGoogleToken(accessToken, refreshToken, expiresIn);
-      if(handedOff) window.setTimeout(function(){ window.close(); }, 900);
-      return;
-    }
-    if(error){
-      accountStatus("Google sign-in didn't finish: " + error);
-      return;
-    }
-    if(accessToken) finishGoogleToken(accessToken, refreshToken, expiresIn);
+      }
+    }catch(e){ /* opener severed — storage/broadcast still carry it */ }
+    broadcastAuth(payload);
+    return handedOff;
   }
-  window.addEventListener("message", function(event){
-    if(event.origin !== window.location.origin) return;
-    var data = event.data || {};
+  /* OAuth return: tokens in the hash (implicit), a ?code= (PKCE), or
+     an error in either place. Runs in the popup, in a direct redirect
+     back to this page, and in a plain refresh with tokens in the URL. */
+  function handleAuthCallback(){
+    var hash = new URLSearchParams(
+      (window.location.hash || "").replace(/^#/, ""));
+    var query = new URLSearchParams(window.location.search || "");
+    function pick(name){ return hash.get(name) || query.get(name); }
+    var error = pick("error_description") || pick("error");
+    var accessToken = pick("access_token");
+    var refreshToken = pick("refresh_token") || "";
+    var expiresIn = parseInt(pick("expires_in"), 10) || 3600;
+    var expiresAt = parseInt(pick("expires_at"), 10) || 0;
+    var code = pick("code");
+    if(!error && !accessToken && !code) return false;
+    /* Take the tokens/code out of the address bar right away. */
+    if(window.history && window.history.replaceState){
+      try{
+        window.history.replaceState(null, "", window.location.pathname);
+      }catch(e){ /* sandboxed frame: leave the URL alone */ }
+    }
+    var isPopup = !!(window.opener && window.opener !== window);
+    if(error){
+      if(window.console) console.warn("Google sign-in error:", error);
+      handOffToOpener({ type: "gambling-google-auth", error: error });
+      signInError("Backup sign-in didn't finish. Use the Sign in with Google button on this page — guest play still works.");
+      if(isPopup)
+        window.setTimeout(function(){ window.close(); }, 2500);
+      return true;
+    }
+    if(code && !accessToken){
+      handOffToOpener({ type: "gambling-google-auth", code: code });
+      exchangeCodeForSession(code).then(function(ok){
+        if(isPopup && ok)
+          window.setTimeout(function(){ window.close(); }, 900);
+      });
+      return true;
+    }
+    /* Hand the token to the game page that opened this popup first
+       (postMessage + broadcast + the persisted session below), then
+       sign in here too so this tab also says who is logged in. */
+    handOffToOpener({ type: "gambling-google-auth",
+      accessToken: accessToken, refreshToken: refreshToken,
+      expiresIn: expiresIn, expiresAt: expiresAt, error: "" });
+    finishGoogleToken(accessToken, refreshToken, expiresIn, expiresAt)
+      .then(function(ok){
+        if(isPopup && ok){
+          accountStatus("Logged in as " + player.name +
+            ". You can close this tab.", "ok");
+          window.setTimeout(function(){ window.close(); }, 900);
+        }
+      });
+    return true;
+  }
+  function adoptStoredSession(){
+    if(player.signedIn) return true;
+    var stored = readStoredSession();
+    if(!stored) return false;
+    if(stored.expires_at && stored.expires_at * 1000 < Date.now()){
+      getSession().then(function(result){
+        if(result.data.session) adoptSession(result.data.session);
+      });
+      return true; /* a session exists; it is being refreshed */
+    }
+    return adoptSession(stored);
+  }
+  /* Restore the persisted session on load and keep the UI honest:
+     show "Logged in as …" right away, then confirm with Supabase. */
+  function restoreSession(){
+    return getSession().then(function(result){
+      var session = result.data.session;
+      if(!session){
+        if(result.expired)
+          signInError("Your sign-in expired. Tap Sign in with Google again — guest play still works.");
+        return;
+      }
+      if(!adoptSession(session, { quiet: true })) return;
+      fetchSupabaseUser(session.access_token).then(function(user){
+        if(player.accessToken === session.access_token)
+          setSignedIn(user, session.access_token, session.refresh_token,
+            3600, { expiresAt: session.expires_at || 0, quiet: true });
+      }).catch(function(err){
+        /* Only a definite rejection signs you out; a network blip
+           keeps the restored session and the logged-in UI. */
+        if(err && (err.status === 401 || err.status === 403)){
+          if(session.refresh_token){
+            refreshSession(session.refresh_token).then(function(data){
+              session.access_token = data.access_token;
+              if(data.refresh_token) session.refresh_token = data.refresh_token;
+              session.expires_at = Math.floor(Date.now() / 1000) +
+                (data.expires_in || 3600);
+              if(data.user) session.user = data.user;
+              chipsLoadedFor = "";
+              adoptSession(session, { quiet: true });
+            }).catch(function(){
+              clearSignedIn("Your sign-in expired. Tap Sign in with Google again — guest play still works.", true);
+            });
+          }else{
+            clearSignedIn("Your sign-in expired. Tap Sign in with Google again — guest play still works.", true);
+          }
+        }else if(window.console){
+          console.warn("Could not confirm restored session:", err);
+        }
+      });
+    });
+  }
+  function handleAuthMessage(data){
+    if(!data) return;
     /* "territory-google-auth": popup returned via the Site URL page
-       (see googleAuthorizeUrl note) and handed the token back. */
+       (Territory Game) and handed the token back. */
     if(data.type !== "gambling-google-auth" &&
        data.type !== "territory-google-auth") return;
     if(data.error){
-      accountStatus("Google sign-in didn't finish: " + data.error);
+      if(!player.signedIn)
+        signInError("Backup sign-in didn't finish. Use the Sign in with Google button on this page — guest play still works.");
+    }else if(data.session){
+      adoptSession(data.session);
     }else if(data.accessToken){
-      finishGoogleToken(data.accessToken, data.refreshToken, data.expiresIn);
+      finishGoogleToken(data.accessToken, data.refreshToken,
+        data.expiresIn, data.expiresAt);
+    }else if(data.code){
+      exchangeCodeForSession(data.code);
+    }else if(data.signedOut && player.signedIn){
+      clearSignedIn("Signed out. Guest play still works — sign in again any time to load your chips.");
+    }
+  }
+  window.addEventListener("message", function(event){
+    if(event.origin !== window.location.origin) return;
+    handleAuthMessage(event.data || {});
+  });
+  try{
+    if("BroadcastChannel" in window){
+      var listenChannel = new BroadcastChannel("gambling-machines-auth");
+      listenChannel.onmessage = function(event){
+        handleAuthMessage(event.data || {});
+      };
+    }
+  }catch(e){ /* storage listener below still works */ }
+  window.addEventListener("storage", function(event){
+    if(event.key !== AUTH_STORAGE_KEY) return;
+    if(event.newValue){
+      try{ adoptSession(JSON.parse(event.newValue)); }catch(e){ /* ignore */ }
+    }else if(player.signedIn){
+      clearSignedIn("Signed out. Guest play still works — sign in again any time to load your chips.");
     }
   });
+  window.addEventListener("focus", function(){ adoptStoredSession(); });
+  /* Same surface supabase-js would give, for anything that wants to
+     ask who is signed in. */
+  window.gamblingAuth = {
+    getSession: getSession,
+    onAuthStateChange: onAuthStateChange,
+    signInWithIdToken: signInWithIdToken
+  };
   $("googleSignInBtn").addEventListener("click", googleSignIn);
+  $("backupSignInBtn").addEventListener("click", function(){
+    sndClick();
+    oauthFallbackSignIn();
+  });
+  $("loginPill").addEventListener("click", function(){
+    sndClick();
+    $("accountCard").scrollIntoView({ behavior: "smooth", block: "center" });
+    if(!player.signedIn) promptOneTap(true);
+  });
   $("signOutBtn").addEventListener("click", function(){
     var token = player.accessToken;
-    cloudSaveNow(); /* last save before signing out */
+    accrueJob(Date.now(), "online"); saveJobLocal();
+    cloudSaveNow(true); /* last save (chips + job) before signing out */
     clearSignedIn("Signed out. Guest play still works — sign in again any time to load your chips.");
+    try{
+      if(gisAvailable()) window.google.accounts.id.disableAutoSelect();
+    }catch(e){ /* ignore */ }
+    initGoogleSignIn(true); /* fresh nonce + button for next sign-in */
+    broadcastAuth({ type: "gambling-google-auth", signedOut: true });
     if(token){
       fetch(supabaseBase() + "/auth/v1/logout", {
         method: "POST",
@@ -2749,15 +4198,21 @@
     else fetchBoard();
   });
   document.addEventListener("visibilitychange", function(){
-    if(document.visibilityState === "hidden") cloudSaveNow();
+    if(document.visibilityState === "hidden") cloudSaveNow(true);
+    else adoptStoredSession(); /* signed in in the popup/other tab? */
   });
   setInterval(function(){
     if(!document.hidden) fetchBoard();
   }, 60000);
 
-  setBet(25);
+  setBet(betChip); /* restored guest bet, or the 25 default */
   updateBank();
-  handleAuthCallback();
+  renderLoginState();
+  /* OAuth return first; otherwise restore the persisted session so a
+     refresh still says "Logged in as …". */
+  if(!handleAuthCallback()) restoreSession();
+  initGoogleSignIn();
+  maybePromptOneTap();
   fetchBoard();
   openInfo("slots");
 })();
