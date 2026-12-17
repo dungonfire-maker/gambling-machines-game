@@ -736,7 +736,8 @@
     border-radius:12px;padding:10px 13px;color:#f3ecd2;font-weight:700;font-size:13.5px;line-height:1.5;
   }
 
-  footer{margin-top:22px;text-align:center;color:var(--muted);font-weight:700;font-size:13.5px}
+  footer{margin-top:22px;text-align:center;color:var(--muted);font-weight:700;font-size:13.5px;line-height:1.6}
+  .version-stamp{font-size:12px;font-weight:800;letter-spacing:.08em;opacity:.75}
   .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
   .confetti i{position:absolute;top:-16px;width:10px;height:16px;border-radius:2px;animation:fall 2.4s ease-in forwards}
   @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.15}}
@@ -806,11 +807,11 @@
   <section class="jobs" id="jobsSection" aria-label="Jobs to earn chips">
     <div class="jobs-head">
       <h2>Jobs</h2>
-      <span class="job-pill">Make up to 1,500 chips</span>
+      <span class="job-pill">Pay box holds 1,500 chips</span>
     </div>
     <p class="jobs-intro">Pick a job and pay fills your pay box. <b>Stay on this page for full pay.</b>
-      Leave, and pay still grows &mdash; just <b>2.5&times; slower</b>. You can make <b>1,500 chips total</b> &mdash; even all in one day.
-      Then you are <b>fired for 3 days</b>. After 3 days, you can work and make another 1,500.</p>
+      Leave, and pay still grows &mdash; just <b>2.5&times; slower</b>. Your pay box holds up to
+      <b>1,500 chips</b> &mdash; collect it, then <b>keep working and earn more right away</b>. No limit, no waiting.</p>
     <div class="job-pay">
       <div class="job-pay-main">
         <div class="job-pay-label">Ready to collect</div>
@@ -818,7 +819,7 @@
         <div class="job-bar" role="progressbar" aria-label="Job pay box" aria-valuemin="0" aria-valuemax="1500" aria-valuenow="0" id="jobBar"><i id="jobBarFill"></i></div>
         <div class="job-status" id="jobStatus" aria-live="polite">Pick a job to start earning.</div>
         <div class="job-rate" id="jobRateLine">Full pay while you are here. Slower pay while you are away.</div>
-        <div class="job-rate" id="jobMadeLine">Made: 0 / 1,500 chips</div>
+        <div class="job-rate" id="jobMadeLine">Collected from jobs: 0 chips</div>
         <div class="job-notice" id="jobNotice" hidden></div>
       </div>
       <button class="btn green job-collect" id="collectJobBtn" disabled>Collect pay</button>
@@ -1147,12 +1148,10 @@
     <p class="how">3 mines hide in the grid. Tap safe squares to grow your multiplier, cash out any time.</p>
     <div class="mines-grid" id="minesGrid"></div>
     <div class="pot-line">Multiplier: <b id="minesMult">&times;1.00</b></div>
-    <div class="pot-line" id="minesNoMinesLine" hidden>No mines! <b id="minesNoMinesTime">3:00</b> left</div>
     <div class="msg" id="msg-mines" aria-live="polite">Start a game!</div>
     <div class="controls">
       <button class="btn red big" id="minesStart">Start</button>
       <button class="btn green big" id="minesCash" disabled>Cash out</button>
-      <button class="btn big" id="minesNoMines">No mines for 3 mins</button>
     </div>
   </section>
 
@@ -1232,7 +1231,7 @@
     </div>
   </section>
 
-  <footer>Fake chips only &mdash; nothing here is real money. Claim your daily bonus, work a job, chase the hourly special deal, level up, and unlock every badge. Out of chips? Collect your job pay.</footer>
+  <footer>Fake chips only &mdash; nothing here is real money. Claim your daily bonus, work a job, chase the hourly special deal, level up, and unlock every badge. Out of chips? Collect your job pay.<br><span class="version-stamp">v2026-12-17</span></footer>
 </div>
 <div class="sheet-overlay" id="sheetOverlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -1258,8 +1257,6 @@
         <div class="admin-row">
           <input class="admin-input code" id="adminCodeInput" type="password"
                  placeholder="Admin code" autocomplete="off" aria-label="Admin code">
-          <input class="admin-input code" id="adminCodeConfirm" type="password"
-                 placeholder="Type it again" autocomplete="off" aria-label="Confirm admin code" hidden>
           <button class="btn" id="adminUnlockBtn" type="button">Unlock</button>
         </div>
         <p class="admin-msg" id="adminLockMsg" aria-live="polite"></p>
@@ -1306,9 +1303,9 @@
         <h3>Gift codes</h3>
         <p>Make a code players type into the Gift code box for free chips and XP.
            Each player can use a code once.</p>
-        <p class="admin-note">Heads up: codes you create here work on <b>this device only</b> for now.
-           The built-in codes work for everyone. Making your own codes work on every
-           player&rsquo;s device needs a gift-codes table in Supabase &mdash; ask Muse to add it.</p>
+        <p class="admin-note">Codes you create here are saved <b>online in Supabase</b> and work
+           for every player. If the online save fails, the exact error shows below and the
+           code is kept on this device only as a fallback. The built-in codes work for everyone.</p>
         <div class="admin-row">
           <input class="admin-input code" id="adminGiftCode" type="text" placeholder="CODE"
                  autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="New gift code">
@@ -1327,9 +1324,10 @@
         <p><b>Luck</b> changes win chance: at +50%, half of losing plays turn into a win
            that pays double your bet. At &minus;50%, half of winning plays get cancelled.
            <b>Payout</b> multiplies what wins pay. Game sliders add on top of the big sliders.
-           Changes apply right away.</p>
-        <p class="admin-note">Chance settings work on <b>this device / browser only</b>.
-           Other players&rsquo; games do not change &mdash; that would need a server setting in Supabase.</p>
+           Changes apply to you right away.</p>
+        <p class="admin-note">Chance settings are saved <b>online in Supabase</b> and apply to
+           <b>every player</b> the next time they load the game. If the online save fails, the
+           exact error shows below and the settings stay on this device only.</p>
         <div class="admin-game-head"><span>All games</span><span>Slider</span><span>Setting</span></div>
         <div class="admin-slider-row">
           <span class="gname">Luck (win chance)</span>
@@ -1353,8 +1351,9 @@
 
       <div class="admin-sec">
         <h3>Admin code</h3>
-        <p>Change your code here. Only a scrambled hash of it is stored on this device &mdash;
-           the code itself is never saved or shown.</p>
+        <p>Change your code here. The new code replaces your default code on this
+           device, and caps don&rsquo;t matter when you type it. Only a scrambled
+           hash of it is stored here &mdash; the code itself is never saved or shown.</p>
         <div class="admin-row">
           <input class="admin-input code" id="adminNewCode" type="password" placeholder="New code"
                  autocomplete="off" aria-label="New admin code">
@@ -1472,28 +1471,40 @@
            boost === 1.25 ? "1.25\u00d7" : "";
   }
 
-  /* ---------- admin chance settings (owner panel, this device) ----------
+  /* ---------- admin chance settings (owner panel, saved online) ----------
      Luck: +N means N% of losing plays become a win paying 2x the
      stake; -N means N% of winning plays are cancelled to 0.
      Payout: multiplies winning payouts. Per-game sliders add on top
-     of the global sliders. Stored on this device only; defaults are
-     normal chances, so other players are never affected. Applied in
-     award() and collect(), the two payout funnels for all 20 games. */
+     of the global sliders. The owner saves settings to the Supabase
+     game_config table (id "gambling"); every player loads them at
+     start, so they apply to everyone. A copy is also kept on this
+     device as a fallback if the online load/save fails. Defaults are
+     normal chances. Applied in award() and collect(), the two payout
+     funnels for all 20 games. */
   var ADMIN_CFG_KEY = "gambling-machines-admin-chances-v1";
   var adminCfg = { luck:0, pay:1, games:{} };
+  function applyAdminCfg(d){
+    if(!d || typeof d !== "object") return;
+    if(isFinite(d.luck)) adminCfg.luck = Math.max(-90, Math.min(90, +d.luck));
+    if(isFinite(d.pay)) adminCfg.pay = Math.max(0.5, Math.min(5, +d.pay));
+    if(d.games && typeof d.games === "object" && !Array.isArray(d.games))
+      adminCfg.games = d.games;
+  }
   function loadAdminCfg(){
     try{
       var raw = storageGet(ADMIN_CFG_KEY);
-      var d = raw ? JSON.parse(raw) : null;
-      if(d && typeof d === "object"){
-        if(isFinite(d.luck)) adminCfg.luck = Math.max(-90, Math.min(90, +d.luck));
-        if(isFinite(d.pay)) adminCfg.pay = Math.max(0.5, Math.min(5, +d.pay));
-        if(d.games && typeof d.games === "object") adminCfg.games = d.games;
-      }
+      applyAdminCfg(raw ? JSON.parse(raw) : null);
     }catch(e){ /* defaults stay normal */ }
   }
-  function saveAdminCfg(){
+  function saveAdminCfgLocal(){
     try{ storageSet(ADMIN_CFG_KEY, JSON.stringify(adminCfg)); }catch(e){ /* private mode */ }
+  }
+  /* Slider changes save on this device right away and online (for
+     every player) a moment later; see saveChancesToServer below. */
+  function saveAdminCfg(){
+    saveAdminCfgLocal();
+    if(typeof scheduleChancesServerSave === "function")
+      scheduleChancesServerSave();
   }
   loadAdminCfg();
   function adminGameCfg(gameId){
@@ -1856,17 +1867,19 @@
   }
   renderProfile();
 
-  /* ---------- jobs: 3 basic jobs, make up to 1,500 total ----------
+  /* ---------- jobs: 3 basic jobs, pay box holds 1,500 ----------
      Full pay while this page is open and visible. Away (page closed,
      tab hidden, device asleep) pay still grows at 0.4x speed — that is
      2.5x slower — worked out from the saved timestamp on return.
-     A player can always work until they have made 1,500 total in the
-     current period (collected + ready counts, even all in one day).
-     At 1,500 they are fired: jobs stop for 3 days, then a fresh
-     1,500 opens up. Guest job + chips persist on this device;
-     signed-in players also save the job in their cloud save. */
-  var JOB_CAP = 1500; /* max made per period, and pay-box size */
-  var JOB_FIRED_MS = 3 * 24 * 60 * 60 * 1000; /* fired for 3 days */
+     The pay box holds up to 1,500 ready to collect; collecting frees
+     it up and the job keeps earning right away, with no cap on how
+     much a player can make and no waiting period. Older saves may
+     carry a removed lockout (a period count / wait timestamp): those
+     fields are dropped on load so those players can work again
+     immediately, keeping any pay already in the box. Guest job +
+     chips persist on this device; signed-in players also save the
+     job in their cloud save. */
+  var JOB_CAP = 1500; /* pay-box size: max ready to collect at once */
   var JOB_AWAY_FACTOR = 0.4; /* 1 / 2.5 — away pay is 2.5x slower */
   var JOB_KEY = "gambling-machines-job-v1";
   var GUEST_KEY = "gambling-machines-guest-v1";
@@ -1879,8 +1892,7 @@
     { id:"carwash", name:"Car Wash", rate:120,
       icon:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 32l4-13a4 4 0 0 1 4-3h18a4 4 0 0 1 4 3l4 13"/><path d="M5 32h38v7H5z"/><circle cx="14" cy="39" r="3.5"/><circle cx="34" cy="39" r="3.5"/></svg>' }
   ];
-  var jobState = { jobId:"", stored:0, lastAt:Date.now(), totalCollected:0,
-                   periodMade:0, firedUntil:0 };
+  var jobState = { jobId:"", stored:0, lastAt:Date.now(), totalCollected:0 };
   var jobReady = false, guestReady = false;
   var jobChangedSinceLoad = false, jobLoadSnapshotLastAt = 0;
   var jobNotice = "";
@@ -1901,35 +1913,12 @@
       typeof d.stored === "number" && isFinite(d.stored) ? d.stored : 0));
     var lastAt = typeof d.lastAt === "number" && isFinite(d.lastAt) && d.lastAt > 0
       ? d.lastAt : Date.now();
-    /* Older saves have no period count: the pay in the box counts. */
-    var periodMade = Math.min(JOB_CAP, Math.max(0,
-      typeof d.periodMade === "number" && isFinite(d.periodMade)
-        ? d.periodMade : stored));
-    var firedUntil = typeof d.firedUntil === "number" &&
-      isFinite(d.firedUntil) && d.firedUntil > 0 ? d.firedUntil : 0;
-    if(periodMade >= JOB_CAP && !firedUntil)
-      firedUntil = lastAt + JOB_FIRED_MS;
+    /* Any lockout fields in an older save are ignored here, which
+       clears them: the player can work again right away. */
     return {
       jobId: id, stored: stored, lastAt: lastAt,
-      totalCollected: Math.max(0, Math.round(d.totalCollected || 0)),
-      periodMade: periodMade, firedUntil: firedUntil
+      totalCollected: Math.max(0, Math.round(d.totalCollected || 0))
     };
-  }
-  function jobFired(now){
-    return jobState.periodMade >= JOB_CAP &&
-      jobState.firedUntil > (now || Date.now());
-  }
-  function jobWaitText(ms){
-    var mins = Math.ceil(ms / 60000);
-    if(mins < 1) return "less than 1 minute";
-    if(mins < 60) return mins + (mins === 1 ? " minute" : " minutes");
-    var hours = Math.floor(mins / 60), remMins = mins % 60;
-    if(hours < 24)
-      return hours + (hours === 1 ? " hour" : " hours") +
-        (remMins ? " " + remMins + (remMins === 1 ? " minute" : " minutes") : "");
-    var days = Math.floor(hours / 24), remHours = hours % 24;
-    return days + (days === 1 ? " day" : " days") +
-      (remHours ? " " + remHours + (remHours === 1 ? " hour" : " hours") : "");
   }
   function saveJobLocal(){
     try{ storageSet(JOB_KEY, JSON.stringify(jobState)); }catch(e){ /* storage helpers load later */ }
@@ -1967,9 +1956,8 @@
   /* Add pay for the time since the last checkpoint. mode "online" is
      full pay, "away" is 2.5x slower, "auto" (the per-second tick)
      treats a hidden tab or a long frozen gap (sleep) as away time.
-     Pay stops at 1,500 made in the period: that moment starts the
-     3-day fired wait, and time after the wait earns in a fresh
-     period — so a long time away is worked through in order. */
+     Pay stops only when the box is full (1,500 ready); collecting
+     empties it and earning continues right away. */
   function accrueJob(now, mode){
     now = now || Date.now();
     var job = currentJob();
@@ -1980,35 +1968,8 @@
       (document.hidden || elapsed > 5) ? JOB_AWAY_FACTOR : 1;
     var perSec = job.rate / 60 * factor;
     var before = jobState.stored;
-    var cursor = jobState.lastAt, remaining = elapsed, guard = 0;
-    while(remaining > 0.0001 && guard++ < 20){
-      if(jobState.periodMade >= JOB_CAP){
-        if(!jobState.firedUntil)
-          jobState.firedUntil = cursor + JOB_FIRED_MS;
-        if(cursor + remaining * 1000 < jobState.firedUntil){
-          cursor += remaining * 1000; remaining = 0; /* still fired */
-        }else{
-          /* The 3 days are up: fresh period, work again. */
-          remaining -= (jobState.firedUntil - cursor) / 1000;
-          cursor = jobState.firedUntil;
-          jobState.periodMade = 0;
-          jobState.firedUntil = 0;
-        }
-        continue;
-      }
-      var room = Math.min(JOB_CAP - jobState.periodMade,
-                          JOB_CAP - jobState.stored);
-      if(room <= 0){ cursor = now; remaining = 0; break; } /* box full */
-      var earn = Math.min(room, remaining * perSec);
-      jobState.stored += earn;
-      jobState.periodMade += earn;
-      var used = earn / perSec;
-      cursor += used * 1000;
-      remaining -= used;
-      if(jobState.periodMade >= JOB_CAP)
-        jobState.firedUntil = cursor + JOB_FIRED_MS; /* fired from here */
-      else break;
-    }
+    var room = JOB_CAP - jobState.stored;
+    if(room > 0) jobState.stored += Math.min(room, elapsed * perSec);
     jobState.lastAt = now;
     return jobState.stored - before;
   }
@@ -2017,9 +1978,7 @@
     return { jobId: jobState.jobId,
              stored: Math.round(jobState.stored * 100) / 100,
              lastAt: jobState.lastAt,
-             totalCollected: jobState.totalCollected,
-             periodMade: Math.round(jobState.periodMade * 100) / 100,
-             firedUntil: jobState.firedUntil };
+             totalCollected: jobState.totalCollected };
   }
   /* Cloud job vs this device's job: whichever was checkpointed later
      wins, then away pay is added up to now. A job picked or collected
@@ -2050,37 +2009,28 @@
     collect.disabled = ready < 1;
     collect.textContent = ready >= 1
       ? "Collect " + fmt(ready) + " chips" : "Collect pay";
-    var fired = jobFired();
-    $("jobMadeLine").textContent = fired
-      ? "Made: 1,500 / 1,500 chips — maxed out!"
-      : "Made: " + fmt(Math.floor(jobState.periodMade)) +
-        " / 1,500 chips — you can make " +
-        fmt(Math.ceil(JOB_CAP - jobState.periodMade)) + " more";
-    if(fired){
-      $("jobStatus").textContent =
-        "You made 1,500 chips — you are fired! You can work again in " +
-        jobWaitText(jobState.firedUntil - Date.now()) + ".";
-      $("jobRateLine").textContent = ready >= 1
-        ? "Collect your pay below. Jobs start again after the wait."
-        : "Jobs start again after the wait. Then you can make another 1,500.";
-    }else if(!job){
+    $("jobMadeLine").textContent = "Collected from jobs: " +
+      fmt(jobState.totalCollected) +
+      " chips · collect any time and keep earning — no limit";
+    if(!job){
       $("jobStatus").textContent = ready >= 1
         ? "You have pay to collect. Pick a job to keep earning."
         : "Pick a job to start earning.";
       $("jobRateLine").textContent =
-        "Full pay while you are here. Away pay is 2.5× slower. Make 1,500 total, then fired for 3 days.";
+        "Full pay while you are here. Away pay is 2.5× slower. " +
+        "Collect any time, then keep working — no limit.";
     }else if(full){
       $("jobStatus").textContent =
-        "Pay box is FULL — 1,500 chips! Collect it.";
+        "Pay box is FULL — 1,500 chips! Collect it and keep earning.";
       $("jobRateLine").textContent = job.name + " · here: " + job.rate +
         " chips a minute · away: " + awayRate(job) + " a minute (2.5× slower)";
     }else{
-      var minsLeft = (JOB_CAP - jobState.periodMade) / job.rate;
+      var minsLeft = (JOB_CAP - jobState.stored) / job.rate;
       $("jobStatus").textContent = "Working: " + job.name +
         " — pay grows while you play.";
       $("jobRateLine").textContent = "Here: " + job.rate +
         " chips a minute · away: " + awayRate(job) +
-        " a minute (2.5× slower) · 1,500 made in about " +
+        " a minute (2.5× slower) · pay box full in about " +
         (minsLeft < 1 ? "less than 1 minute" :
           fmt(Math.ceil(minsLeft)) + (Math.ceil(minsLeft) === 1 ? " minute" : " minutes") +
           " here");
@@ -2090,11 +2040,10 @@
     notice.textContent = jobNotice;
     $("jobList").querySelectorAll(".job-card").forEach(function(card){
       var active = jobState.jobId === card.dataset.job;
-      card.disabled = fired;
-      card.setAttribute("aria-pressed", active && !fired ? "true" : "false");
-      card.querySelector(".job-badge").textContent = fired
-        ? "Fired — wait " + jobWaitText(jobState.firedUntil - Date.now())
-        : active ? "Working now" : "Start job";
+      card.disabled = false;
+      card.setAttribute("aria-pressed", active ? "true" : "false");
+      card.querySelector(".job-badge").textContent =
+        active ? "Working now" : "Start job";
     });
   }
   JOBS.forEach(function(j){
@@ -2136,9 +2085,7 @@
     profile.ach._jobCollected = true;
     if(amount >= JOB_CAP) profile.ach._jobFull = true;
     gainXp(Math.min(40, Math.max(2, Math.floor(amount / 25))));
-    toast("Job pay collected!", "+" + fmt(amount) + " chips" +
-      (jobFired() ? " · fired — work again in " +
-        jobWaitText(jobState.firedUntil - Date.now()) : ""));
+    toast("Job pay collected!", "+" + fmt(amount) + " chips · keep working to earn more");
     sndWin(amount >= 250);
     if(amount >= 500) confetti();
     saveJobLocal();
@@ -2150,7 +2097,7 @@
   });
 
   /* Restore guest chips/level and the job, then add away pay for the
-     time since the last visit (2.5x slower, 1,500 max, fired 3 days). */
+     time since the last visit (2.5x slower, pay box holds 1,500). */
   restoreGuestState();
   guestReady = true;
   try{
@@ -3510,12 +3457,9 @@
     var bet = placeBet("msg-mines"); if(!bet) return;
     mines.live = true; mines.bet = bet; mines.safe = 0; mines.rawMult = 1;
     mines.mineSet = {}; mines.revealed = {};
-    if(!minesNoMinesOn())
-      while(Object.keys(mines.mineSet).length < 3) mines.mineSet[rand(25)] = true;
+    while(Object.keys(mines.mineSet).length < 3) mines.mineSet[rand(25)] = true;
     minesRender(false); sndClick();
-    setMsg("msg-mines", minesNoMinesOn()
-      ? "No mines! Every square is safe — tap away!"
-      : "Tap a square — dodge the 3 mines!");
+    setMsg("msg-mines", "Tap a square — dodge the 3 mines!");
   });
   $("minesGrid").addEventListener("click", function(e){
     var b = e.target.closest(".mine-tile"); if(!b || !mines.live || b.disabled) return;
@@ -3547,37 +3491,6 @@
     var amount = mines.bet * minesMult();
     minesRender(true);
     collect(amount, "msg-mines", "Cashed out at ×" + minesMult().toFixed(2) + "!", amount >= mines.bet*5, mines.bet);
-  });
-  /* No mines for 3 mins: every square is safe until the timer runs out */
-  var minesNoMinesUntil = 0, minesNoMinesTimer = 0;
-  function minesNoMinesOn(){ return Date.now() < minesNoMinesUntil; }
-  function minesNoMinesTick(){
-    var left = minesNoMinesUntil - Date.now();
-    if(left <= 0){
-      clearInterval(minesNoMinesTimer); minesNoMinesTimer = 0;
-      $("minesNoMinesLine").hidden = true;
-      var b = $("minesNoMines");
-      b.disabled = false; b.textContent = "No mines for 3 mins";
-      if(!mines.live) setMsg("msg-mines", "Mines are back! Start a game!");
-      return;
-    }
-    var s = Math.ceil(left / 1000);
-    var t = Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
-    $("minesNoMinesTime").textContent = t;
-    $("minesNoMines").textContent = "No mines: " + t + " left";
-  }
-  $("minesNoMines").addEventListener("click", function(){
-    if(minesNoMinesOn()) return;
-    minesNoMinesUntil = Date.now() + 3 * 60 * 1000;
-    mines.mineSet = {}; /* clear the mines out of a live round too */
-    $("minesNoMinesLine").hidden = false;
-    $("minesNoMines").disabled = true;
-    minesNoMinesTick();
-    minesNoMinesTimer = setInterval(minesNoMinesTick, 250);
-    sndClick();
-    setMsg("msg-mines", mines.live
-      ? "No mines! Every square is safe for 3 mins!"
-      : "No mines for 3 mins! Press Start — every square is safe!", "win");
   });
   minesRender(false);
 
@@ -3953,8 +3866,14 @@
       return r.text().then(function(text){
         var data = null;
         try{ data = text ? JSON.parse(text) : null; }catch(e){ /* empty */ }
-        if(!r.ok) throw new Error((data && (data.message || data.hint)) ||
-          "Online request failed (" + r.status + ")");
+        if(!r.ok){
+          var msg = (data && (data.message || data.hint)) ||
+            "Online request failed (" + r.status + ")";
+          if(data && data.code) msg += " [" + data.code + "]";
+          if(data && data.details) msg += " — " + data.details;
+          if(data && data.hint && data.message) msg += " (" + data.hint + ")";
+          throw new Error(msg);
+        }
         return data;
       });
     });
@@ -4049,7 +3968,7 @@
       profile.dailyDate, Object.keys(profile.ach).length,
       Object.keys(profile.games).length, profile.codes.length,
       jobState.jobId, jobState.totalCollected,
-      jobState.firedUntil].join("|");
+      Math.round(jobState.stored)].join("|");
   }
   function scheduleCloudSync(){
     if(!player.signedIn || !cloudReady) return;
@@ -4837,16 +4756,32 @@
   /* ================= Admin panel + gift codes =================
      Two locks: (1) signed in with Google as the owner account —
      checked by SHA-256 hash so the address itself is not in the
-     page — and (2) an admin code Bobby creates on first setup.
-     Only a salted hash of the code is stored, on this device; the
-     code is never saved or shown back. Chance settings and
-     admin-made gift codes are device-only until a Supabase config /
-     gift-codes table exists; built-in gift codes work for everyone.
+     page — and (2) Bobby's admin code. A default code is built in
+     as a salted SHA-256 hash only (the plain code is nowhere in
+     this page), and checking is case-insensitive: entered codes are
+     trimmed and lower-cased before hashing, so any casing unlocks.
+     If Bobby changes the code in the panel, the new code's salted
+     hash (of its lower-cased form) is stored on this device and
+     overrides the default there. The code itself is never saved or
+     shown back. Chance settings save to the Supabase game_config
+     table and load for every player at start; admin-made gift codes
+     insert into the Supabase gift_codes table and players redeem
+     them through the redeem_gift_code function, falling back to the
+     built-in codes (and any device-only codes) if the online check
+     finds nothing or fails. Exact online errors are shown in the
+     panel instead of being hidden.
      Giving chips to another player PATCHes their leaderboard row;
      if row-level security blocks it, the exact error is shown. */
   var ADMIN_EMAIL_HASH =
     "ba69786f0a3c53e1d7881ba3514a23fb03727351da3b6edc8c94b9773461872b";
-  var ADMIN_CODE_KEY = "gambling-machines-admin-code-v1";
+  /* v2: codes are case-insensitive now, so any older case-sensitive
+     changed-code record is ignored and the default code works again. */
+  var ADMIN_CODE_KEY = "gambling-machines-admin-code-v2";
+  var ADMIN_DEFAULT_SALT = "748469924eadbc7d";
+  /* Salted hash of the lower-cased default code; entered codes are
+     lower-cased before hashing, so any casing unlocks. */
+  var ADMIN_DEFAULT_HASH =
+    "09797a74b4ac43bfb967c7b42b60d9d8bce3ae04750a41147ab0ea2589d6ebb8";
   var GIFT_CODES_KEY = "gambling-machines-gift-codes-v1";
   var adminUnlocked = false;
 
@@ -4923,15 +4858,22 @@
       return (d && d.salt && d.hash) ? d : null;
     }catch(e){ return null; }
   }
+  function normalizeAdminCode(code){
+    return String(code == null ? "" : code).trim().toLowerCase();
+  }
   function setAdminCode(code){
     var salt = "";
     for(var i = 0; i < 16; i++) salt += "0123456789abcdef"[rand(16)];
     storageSet(ADMIN_CODE_KEY, JSON.stringify({
-      salt: salt, hash: sha256HexSync(salt + ":" + code) }));
+      salt: salt,
+      hash: sha256HexSync(salt + ":" + normalizeAdminCode(code)) }));
   }
   function checkAdminCode(code){
+    var normalized = normalizeAdminCode(code);
     var rec = adminCodeRecord();
-    return !!rec && sha256HexSync(rec.salt + ":" + code) === rec.hash;
+    if(rec) return sha256HexSync(rec.salt + ":" + normalized) === rec.hash;
+    return sha256HexSync(ADMIN_DEFAULT_SALT + ":" + normalized) ===
+      ADMIN_DEFAULT_HASH;
   }
   function adminMsg(id, text, ok){
     var el = $(id);
@@ -4939,30 +4881,26 @@
     el.className = "admin-msg" + (text ? (ok ? " ok" : " err") : "");
   }
   function renderAdminPanel(){
-    var hasCode = !!adminCodeRecord();
     $("adminLockBox").hidden = adminUnlocked;
     $("adminMainBox").hidden = !adminUnlocked;
     $("adminLockBtn").hidden = !adminUnlocked;
     $("adminSub").textContent = (adminUnlocked ? "Unlocked. " : "Owner only — ") +
       "signed in as " + player.name + ".";
     if(!adminUnlocked){
-      $("adminLockHead").textContent =
-        hasCode ? "Enter your admin code" : "Create your admin code";
-      $("adminLockText").textContent = hasCode
-        ? "Type your code to unlock the controls."
-        : "First time here: pick a code only you know (at least 4 characters). " +
-          "You will type it each time you open this panel. Only a scrambled hash " +
-          "is saved on this device — if you forget it, clear this site's data " +
-          "and set a new one.";
-      $("adminCodeConfirm").hidden = hasCode;
-      $("adminUnlockBtn").textContent = hasCode ? "Unlock" : "Save code & unlock";
+      $("adminLockHead").textContent = "Enter your admin code";
+      $("adminLockText").textContent =
+        "Type your code to unlock the controls. Caps don't matter.";
+      $("adminUnlockBtn").textContent = "Unlock";
       $("adminCodeInput").value = "";
-      $("adminCodeConfirm").value = "";
       adminMsg("adminLockMsg", "");
     }else{
       renderAdminPlayers();
       renderAdminGiftList();
       renderAdminChances();
+      if(chancesServerError)
+        adminMsg("adminChanceMsg",
+          "Online chance settings could not load/save: " +
+          chancesServerError + " — using this device's settings.");
     }
   }
   function openAdmin(){
@@ -4975,27 +4913,12 @@
   function closeAdmin(){ $("adminOverlay").hidden = true; }
   function tryAdminUnlock(){
     if(!isAdminAccount()){ closeAdmin(); return; }
-    var code = $("adminCodeInput").value;
-    if(!adminCodeRecord()){
-      if(code.length < 4){
-        adminMsg("adminLockMsg", "Pick a code with at least 4 characters.");
-        return;
-      }
-      if(code !== $("adminCodeConfirm").value){
-        adminMsg("adminLockMsg", "The two codes don't match — type the same code twice.");
-        return;
-      }
-      setAdminCode(code);
-      adminUnlocked = true;
-      toast("Admin code saved", "Use it every time you open the Admin panel");
-    }else{
-      if(!checkAdminCode(code)){
-        adminMsg("adminLockMsg", "Wrong code. Try again.");
-        sndLose();
-        return;
-      }
-      adminUnlocked = true;
+    if(!checkAdminCode($("adminCodeInput").value)){
+      adminMsg("adminLockMsg", "Wrong code. Try again.");
+      sndLose();
+      return;
     }
+    adminUnlocked = true;
     sndWin(false);
     renderAdminPanel();
   }
@@ -5012,9 +4935,6 @@
   });
   $("adminUnlockBtn").addEventListener("click", tryAdminUnlock);
   $("adminCodeInput").addEventListener("keydown", function(e){
-    if(e.key === "Enter") tryAdminUnlock();
-  });
-  $("adminCodeConfirm").addEventListener("keydown", function(e){
     if(e.key === "Enter") tryAdminUnlock();
   });
 
@@ -5105,10 +5025,8 @@
         "return=representation")
       .then(function(updated){
         if(!updated || !updated.length){
-          throw new Error("Supabase blocked it: row-level security only lets " +
-            "each player update their own row, so the gift did not go through. " +
-            "Fix: in Supabase, add an admin UPDATE policy (or a security-definer " +
-            "function) on leaderboard_entries for the owner account.");
+          throw new Error("Supabase accepted the request but updated no row " +
+            "(row-level security blocked it), so the gift did not go through.");
         }
         return { name: fresh.display_name || "Player", newBal: newBal };
       });
@@ -5131,8 +5049,10 @@
   });
 
   /* ----- gift codes ----- */
-  /* Built-in codes work for every player; only their hashes are in
-     the page. Admin-created codes live on this device for now. */
+  /* Redeem tries the Supabase redeem_gift_code function first (codes
+     the owner created online), then falls back to the built-in codes
+     — only their hashes are in the page — and any codes kept on this
+     device because their online save failed. */
   var BUILT_IN_GIFT_CODES = [
     { hash:"ee65457c1a2798a1e888d718853c186302490e132c939fb5f276549293acf79d",
       chips:1000, xp:0 },
@@ -5176,25 +5096,35 @@
     el.textContent = text || "";
     el.className = "gift-msg" + (text ? (ok ? " ok" : " err") : "");
   }
-  function redeemGiftCode(){
-    var norm = normalizeGiftCode($("giftInput").value);
-    if(!norm){ giftMsg("Type a code first."); return; }
-    if(player.signedIn && !cloudReady){
-      giftMsg("Your saved chips are still loading — wait a second, then redeem.");
-      return;
+  /* Pull chips/XP out of whatever shape redeem_gift_code returns:
+     a row, a one-row array, or a nested object. */
+  function giftRewardFromRpc(data){
+    var row = Array.isArray(data) ? data[0] : data;
+    if(row && typeof row === "object"){
+      var keys = Object.keys(row);
+      if(keys.length === 1 && row[keys[0]] &&
+         typeof row[keys[0]] === "object") row = row[keys[0]];
     }
-    var gift = findGiftCode(norm);
-    if(!gift){
-      giftMsg("That code doesn't work. Check the spelling and try again.");
-      sndLose();
-      return;
-    }
-    if(profile.codes.indexOf(gift.key) >= 0){
-      giftMsg("You already used that code — each code works once per player.");
-      sndLose();
-      return;
-    }
-    profile.codes.push(gift.key);
+    if(!row || typeof row !== "object") return null;
+    var chips = 0, xp = 0, already = false;
+    Object.keys(row).forEach(function(k){
+      var lk = k.toLowerCase(), v = row[k];
+      if(typeof v === "number" ||
+         (typeof v === "string" && v !== "" && isFinite(+v))){
+        if(/chip|coin|money|balance/.test(lk))
+          chips = Math.max(chips, Math.round(+v));
+        else if(/(^|_)xp|exp/.test(lk))
+          xp = Math.max(xp, Math.round(+v));
+      }
+      if(/already|used/.test(lk) && v === true) already = true;
+      if((lk === "status" || lk === "message" || lk === "result") &&
+         /already|used/i.test(String(v))) already = true;
+    });
+    return { chips: chips, xp: xp, already: already };
+  }
+  function grantGiftCode(norm, gift){
+    var key = sha256HexSync(norm);
+    if(profile.codes.indexOf(key) < 0) profile.codes.push(key);
     if(gift.chips) balance += gift.chips;
     if(gift.xp) gainXp(gift.xp);
     updateBank(); renderProfile(); checkAchievements();
@@ -5208,6 +5138,51 @@
     sndWin(true); confetti();
     $("giftInput").value = "";
   }
+  function redeemGiftCode(){
+    var norm = normalizeGiftCode($("giftInput").value);
+    if(!norm){ giftMsg("Type a code first."); return; }
+    if(player.signedIn && !cloudReady){
+      giftMsg("Your saved chips are still loading — wait a second, then redeem.");
+      return;
+    }
+    if(profile.codes.indexOf(sha256HexSync(norm)) >= 0){
+      giftMsg("You already used that code — each code works once per player.");
+      sndLose();
+      return;
+    }
+    var btn = $("giftRedeemBtn");
+    btn.disabled = true;
+    giftMsg("Checking code…", true);
+    var serverError = "";
+    supabaseRest("rpc/redeem_gift_code", "POST", { p_code: norm })
+    .then(function(data){
+      var r = giftRewardFromRpc(data);
+      if(r && r.already) return { already: true };
+      if(r && (r.chips || r.xp)) return { gift: r };
+      return null; /* not an online code: try the fallbacks */
+    }, function(err){
+      serverError = (err && err.message) ? err.message : String(err);
+      return null; /* online check failed: try the fallbacks */
+    })
+    .then(function(res){
+      btn.disabled = false;
+      if(res && res.already){
+        giftMsg("You already used that code — each code works once per player.");
+        sndLose();
+        return;
+      }
+      if(res && res.gift){ grantGiftCode(norm, res.gift); return; }
+      var gift = findGiftCode(norm);
+      if(gift){ grantGiftCode(norm, gift); return; }
+      if(serverError && /auth|jwt|sign|login|permission|not authenticated/i.test(serverError))
+        giftMsg("That code needs you signed in with Google to redeem. " +
+                "(Online check: " + serverError + ")");
+      else
+        giftMsg("That code doesn't work. Check the spelling and try again." +
+                (serverError ? " (Online check: " + serverError + ")" : ""));
+      sndLose();
+    });
+  }
   $("giftRedeemBtn").addEventListener("click", redeemGiftCode);
   $("giftInput").addEventListener("keydown", function(e){
     if(e.key === "Enter") redeemGiftCode();
@@ -5216,7 +5191,7 @@
     var list = adminGiftCodes();
     var ul = $("adminGiftList");
     if(!list.length){
-      ul.innerHTML = "<li>No codes created on this device yet. " +
+      ul.innerHTML = "<li>No codes created yet. " +
         "Built-in codes still work for everyone.</li>";
       return;
     }
@@ -5225,17 +5200,41 @@
       if(c.chips) parts.push(fmt(c.chips) + " chips");
       if(c.xp) parts.push(fmt(c.xp) + " XP");
       return '<li><span class="ccode">' + esc(c.code) + "</span><span>gives " +
-        esc(parts.join(" + ") || "nothing") + '</span><span class="spacer"></span>' +
+        esc(parts.join(" + ") || "nothing") + " · " +
+        (c.server ? "online, works for everyone" : "this device only") +
+        '</span><span class="spacer"></span>' +
         '<button class="admin-small-btn" type="button" data-del-gift="' + i +
         '">Delete</button></li>';
     }).join("");
     ul.querySelectorAll("[data-del-gift]").forEach(function(b){
       b.addEventListener("click", function(){
         var l = adminGiftCodes();
-        l.splice(parseInt(b.getAttribute("data-del-gift"), 10), 1);
+        var removed = l.splice(parseInt(b.getAttribute("data-del-gift"), 10), 1)[0];
         saveAdminGiftCodes(l);
         renderAdminGiftList();
         sndClick();
+        if(!removed) return;
+        if(!removed.server){
+          adminMsg("adminGiftMsg",
+            "Code " + removed.code + " deleted from this device.", true);
+          return;
+        }
+        adminMsg("adminGiftMsg",
+          "Deleting code " + removed.code + " online…", true);
+        supabaseRest("gift_codes?code=eq." +
+                     encodeURIComponent(removed.code),
+                     "DELETE", undefined, "return=minimal")
+        .then(function(){
+          adminMsg("adminGiftMsg",
+            "Code " + removed.code + " deleted online.", true);
+        })
+        .catch(function(err){
+          adminMsg("adminGiftMsg",
+            "Code " + removed.code + " removed from this list, but the " +
+            "online delete failed: " +
+            ((err && err.message) ? err.message : err) +
+            " — it may still work for players.");
+        });
       });
     });
   }
@@ -5255,16 +5254,54 @@
       adminMsg("adminGiftMsg", "That code already exists — pick a different one.");
       return;
     }
-    var list = adminGiftCodes();
-    list.push({ code: norm, chips: chips, xp: xp, createdAt: Date.now() });
-    saveAdminGiftCodes(list);
-    renderAdminGiftList();
-    $("adminGiftCode").value = "";
-    $("adminGiftChips").value = "";
-    $("adminGiftXp").value = "";
-    adminMsg("adminGiftMsg", "Code " + norm + " created. It works in the " +
-      "Gift code box on this device right now.", true);
-    sndWin(false);
+    var btn = $("adminGiftBtn");
+    btn.disabled = true;
+    adminMsg("adminGiftMsg", "Creating code " + norm + " online…", true);
+    /* Insert into Supabase gift_codes so every player can redeem it.
+       If the table's reward columns have different names, the error
+       says so and the next shape is tried; any other error (for
+       example row-level security) stops and is shown exactly. */
+    var attempts = [
+      { code: norm, chips: chips, xp: xp },
+      { code: norm, reward_chips: chips, reward_xp: xp },
+      { code: norm, chip_amount: chips, xp_amount: xp }
+    ];
+    function attempt(i){
+      return supabaseRest("gift_codes", "POST", attempts[i], "return=minimal")
+      .then(function(){ return true; })
+      .catch(function(err){
+        var m = (err && err.message) ? err.message : String(err);
+        if(i + 1 < attempts.length &&
+           /column|schema cache|could not find/i.test(m))
+          return attempt(i + 1);
+        throw err;
+      });
+    }
+    function finish(server, errText){
+      btn.disabled = false;
+      var list = adminGiftCodes();
+      list.push({ code: norm, chips: chips, xp: xp,
+                  createdAt: Date.now(), server: !!server });
+      saveAdminGiftCodes(list);
+      renderAdminGiftList();
+      $("adminGiftCode").value = "";
+      $("adminGiftChips").value = "";
+      $("adminGiftXp").value = "";
+      if(server){
+        adminMsg("adminGiftMsg", "Code " + norm + " created online. " +
+          "Every player can redeem it in the Gift code box.", true);
+        sndWin(false);
+      }else{
+        adminMsg("adminGiftMsg", "Online save failed: " + errText +
+          " — code " + norm + " was kept on this device only as a fallback.");
+        sndLose();
+      }
+    }
+    attempt(0).then(
+      function(){ finish(true, ""); },
+      function(err){
+        finish(false, (err && err.message) ? err.message : String(err));
+      });
   });
 
   /* ----- chance sliders ----- */
@@ -5336,13 +5373,64 @@
     adminMsg("adminChanceMsg", "All chances are back to normal.", true);
     sndClick();
   });
+  /* ----- chances online (Supabase game_config) ----- */
+  var chancesSaveTimer = 0, chancesServerError = "";
+  function scheduleChancesServerSave(){
+    if(!isAdminAccount()) return; /* only the owner writes settings */
+    clearTimeout(chancesSaveTimer);
+    chancesSaveTimer = setTimeout(saveChancesToServer, 700);
+  }
+  function saveChancesToServer(){
+    if(!isAdminAccount()) return;
+    adminMsg("adminChanceMsg", "Saving chances online…", true);
+    supabaseRest("game_config?on_conflict=id", "POST",
+      { id: "gambling", settings: adminCfg,
+        updated_at: new Date().toISOString() },
+      "resolution=merge-duplicates,return=minimal")
+    .then(function(){
+      chancesServerError = "";
+      adminMsg("adminChanceMsg",
+        "Chances saved online — every player gets them next time " +
+        "they load the game.", true);
+    })
+    .catch(function(err){
+      chancesServerError = (err && err.message) ? err.message : String(err);
+      adminMsg("adminChanceMsg",
+        "Online save failed: " + chancesServerError +
+        " — settings kept on this device only.");
+    });
+  }
+  /* Every player loads the owner's chance settings at start. Empty
+     settings (nothing saved yet) or a failed load keep this device's
+     copy, so the game always works. */
+  function loadChancesFromServer(){
+    return supabaseRest("game_config?select=settings&id=eq.gambling", "GET")
+    .then(function(rows){
+      var settings = rows && rows[0] && rows[0].settings;
+      if(settings && typeof settings === "object" &&
+         (settings.chances || settings.adminCfg))
+        settings = settings.chances || settings.adminCfg;
+      if(settings && typeof settings === "object" &&
+         Object.keys(settings).length){
+        adminCfg = { luck: 0, pay: 1, games: {} };
+        applyAdminCfg(settings);
+        saveAdminCfgLocal();
+        updateAdminVisibility();
+        if(adminUnlocked) renderAdminChances();
+      }
+      chancesServerError = "";
+    })
+    .catch(function(err){
+      chancesServerError = (err && err.message) ? err.message : String(err);
+    });
+  }
   $("adminChangeCodeBtn").addEventListener("click", function(){
     var a = $("adminNewCode").value, b = $("adminNewCode2").value;
-    if(a.length < 4){
+    if(normalizeAdminCode(a).length < 4){
       adminMsg("adminCodeMsg", "Pick a code with at least 4 characters.");
       return;
     }
-    if(a !== b){
+    if(normalizeAdminCode(a) !== normalizeAdminCode(b)){
       adminMsg("adminCodeMsg", "The two codes don't match.");
       return;
     }
@@ -5362,6 +5450,7 @@
   if(!handleAuthCallback()) restoreSession();
   initGoogleSignIn();
   maybePromptOneTap();
+  loadChancesFromServer(); /* owner's chances apply to every player */
   fetchBoard();
   openInfo("slots");
 })();
