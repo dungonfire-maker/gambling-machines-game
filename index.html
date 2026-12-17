@@ -665,8 +665,9 @@
 
   /* ---------- admin panel (owner only) ---------- */
   #adminBtn{
-    background:linear-gradient(180deg,#3b1220,#200a13);color:var(--gold);
-    border:2px solid var(--gold2);box-shadow:none;
+    background:linear-gradient(180deg,#ffd95e,var(--gold2));color:#3a2700;
+    border:2.5px solid #7a5200;box-shadow:0 4px 0 #8a5f00,0 10px 18px rgba(0,0,0,.25);
+    font-size:15px;
   }
   #adminBtn[hidden]{display:none}
   .admin-overlay{
@@ -778,7 +779,7 @@
     <button class="btn ghost" id="jumpJobs">Jobs</button>
     <button class="btn ghost" id="jumpGames">Jump to games</button>
     <button class="btn ghost" id="soundBtn" aria-pressed="true">Sound on</button>
-    <button class="btn ghost" id="adminBtn" type="button" hidden>Admin</button>
+    <button class="btn ghost" id="adminBtn" type="button" hidden>Open Admin Panel</button>
   </section>
 
   <section class="deal" id="dealSection" aria-label="Special deal this hour">
@@ -893,7 +894,8 @@
 
   <section class="gift-code" aria-label="Redeem a gift code">
     <h2>Gift code</h2>
-    <p>Got a code? Type it in for free chips and XP. Each code works once per player.</p>
+    <p>Got a code? Type it in for free chips and XP. Each gift code works once per player.
+       Owner: type your admin code here and the Admin Panel opens right away.</p>
     <div class="gift-row">
       <input class="gift-input" id="giftInput" type="text" placeholder="ENTER CODE"
              autocomplete="off" autocapitalize="characters" spellcheck="false"
@@ -1231,7 +1233,7 @@
     </div>
   </section>
 
-  <footer>Fake chips only &mdash; nothing here is real money. Claim your daily bonus, work a job, chase the hourly special deal, level up, and unlock every badge. Out of chips? Collect your job pay.<br><span class="version-stamp">v2026-12-17</span></footer>
+  <footer>Fake chips only &mdash; nothing here is real money. Claim your daily bonus, work a job, chase the hourly special deal, level up, and unlock every badge. Out of chips? Collect your job pay.<br><span class="version-stamp">v2026-12-17.2</span></footer>
 </div>
 <div class="sheet-overlay" id="sheetOverlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -1245,7 +1247,7 @@
   </div>
 </div>
 <div class="admin-overlay" id="adminOverlay" hidden>
-  <div class="admin-panel" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+  <div class="admin-panel" id="adminPanel" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
     <h2 id="adminTitle">Admin Panel</h2>
     <p class="admin-sub" id="adminSub">Owner only.</p>
 
@@ -4846,7 +4848,10 @@
     var show = isAdminAccount();
     var btn = $("adminBtn");
     btn.hidden = !show;
-    btn.textContent = adminChancesActive() ? "Admin • chances on" : "Admin";
+    btn.textContent = adminUnlocked
+      ? "Open Admin Panel • unlocked"
+      : (adminChancesActive()
+          ? "Open Admin Panel • chances on" : "Open Admin Panel");
     if(!show){
       adminUnlocked = false;
       $("adminOverlay").hidden = true;
@@ -4906,9 +4911,22 @@
   function openAdmin(){
     if(!isAdminAccount()) return;
     sndClick();
+    updateAdminVisibility();
     $("adminOverlay").hidden = false;
     renderAdminPanel();
+    $("adminPanel").scrollTop = 0;
     if(!adminUnlocked) $("adminCodeInput").focus();
+    else $("adminPanel").focus();
+  }
+  /* Unlock from a correctly entered admin code (panel lock screen or
+     the Gift code box) and open the panel with every control showing.
+     The Admin button then reopens this same unlocked panel until it
+     is locked again or the owner signs out. */
+  function unlockAndOpenAdmin(){
+    adminUnlocked = true;
+    updateAdminVisibility();
+    sndWin(false);
+    openAdmin();
   }
   function closeAdmin(){ $("adminOverlay").hidden = true; }
   function tryAdminUnlock(){
@@ -4918,9 +4936,7 @@
       sndLose();
       return;
     }
-    adminUnlocked = true;
-    sndWin(false);
-    renderAdminPanel();
+    unlockAndOpenAdmin();
   }
   $("adminBtn").addEventListener("click", openAdmin);
   $("adminCloseBtn").addEventListener("click", function(){ sndClick(); closeAdmin(); });
@@ -4931,7 +4947,7 @@
     if(e.key === "Escape" && !$("adminOverlay").hidden) closeAdmin();
   });
   $("adminLockBtn").addEventListener("click", function(){
-    adminUnlocked = false; sndClick(); renderAdminPanel();
+    adminUnlocked = false; sndClick(); updateAdminVisibility(); renderAdminPanel();
   });
   $("adminUnlockBtn").addEventListener("click", tryAdminUnlock);
   $("adminCodeInput").addEventListener("keydown", function(e){
@@ -5139,7 +5155,28 @@
     $("giftInput").value = "";
   }
   function redeemGiftCode(){
-    var norm = normalizeGiftCode($("giftInput").value);
+    var raw = $("giftInput").value;
+    /* The admin code works in this box too: checked case-insensitively
+       against its salted hash (the plain code is not in the page),
+       before any gift-code logic, so it is never consumed and never
+       gives chips/XP — it just opens the panel, and can be used again.
+       Only the signed-in owner account gets in; anyone else (or a
+       guest) who types it gets a plain owner-only message. */
+    if(String(raw || "").trim() && checkAdminCode(raw)){
+      $("giftInput").value = "";
+      if(isAdminAccount()){
+        giftMsg("Admin code accepted — opening your Admin Panel.", true);
+        toast("Admin Panel unlocked!",
+              "Give chips, control chances, and make gift codes");
+        unlockAndOpenAdmin();
+      }else{
+        giftMsg("That is the admin code — admin is owner-only. " +
+                "Sign in with the owner Google account, then enter it again.");
+        sndLose();
+      }
+      return;
+    }
+    var norm = normalizeGiftCode(raw);
     if(!norm){ giftMsg("Type a code first."); return; }
     if(player.signedIn && !cloudReady){
       giftMsg("Your saved chips are still loading — wait a second, then redeem.");
@@ -5244,6 +5281,12 @@
     var xp = Math.max(0, Math.round(parseInt($("adminGiftXp").value, 10) || 0));
     if(norm.length < 3){
       adminMsg("adminGiftMsg", "Pick a code with at least 3 letters or numbers.");
+      return;
+    }
+    if(checkAdminCode(norm)){
+      adminMsg("adminGiftMsg",
+        "That is your admin code — it opens this panel, so it can't " +
+        "also be a gift code. Pick a different gift code.");
       return;
     }
     if(!chips && !xp){
