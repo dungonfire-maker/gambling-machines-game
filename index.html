@@ -736,6 +736,18 @@
     background:rgba(245,197,66,.12);border:1.5px solid rgba(245,197,66,.45);
     border-radius:12px;padding:10px 13px;color:#f3ecd2;font-weight:700;font-size:13.5px;line-height:1.5;
   }
+  .admin-danger-note{
+    background:rgba(217,54,54,.14);border:1.5px solid rgba(240,86,86,.6);
+    border-radius:12px;padding:10px 13px;color:#ffe1e1;font-weight:700;font-size:13.5px;line-height:1.5;margin-top:12px;
+  }
+  .admin-confirm{
+    margin-top:12px;background:#2b1220;border:2.5px solid #f05656;border-radius:14px;
+    padding:14px 15px;color:#fff6d8;
+  }
+  .admin-confirm[hidden]{display:none}
+  .admin-confirm p{margin:0 0 12px;color:#fff6d8;font-weight:800;font-size:15.5px;line-height:1.5}
+  .admin-confirm p b{color:#ffb3b3}
+  .admin-wipe-btn{width:100%;justify-content:center}
 
   footer{margin-top:22px;text-align:center;color:var(--muted);font-weight:700;font-size:13.5px;line-height:1.6}
   .version-stamp{font-size:12px;font-weight:800;letter-spacing:.08em;opacity:.75}
@@ -1233,7 +1245,7 @@
     </div>
   </section>
 
-  <footer>Fake chips only &mdash; nothing here is real money. Claim your daily bonus, work a job, chase the hourly special deal, level up, and unlock every badge. Out of chips? Collect your job pay.<br><span class="version-stamp">v2026-12-17.2</span></footer>
+  <footer>Fake chips only &mdash; nothing here is real money. Claim your daily bonus, work a job, chase the hourly special deal, level up, and unlock every badge. Out of chips? Collect your job pay.<br><span class="version-stamp">v2026-12-17.3</span></footer>
 </div>
 <div class="sheet-overlay" id="sheetOverlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -1285,18 +1297,35 @@
       </div>
 
       <div class="admin-sec">
-        <h3>Give chips to a player</h3>
-        <p>Pick a player from the leaderboard and send chips to their saved balance.
-           Best when they are not playing right now &mdash; if their game is open it auto-saves
-           and can overwrite the gift. They will see it next time they sign in.</p>
+        <h3>Give or take chips from a player</h3>
+        <p>Pick a player from the leaderboard, type an amount, then <b>Send chips</b> to give
+           or <b>Take chips</b> to take that many away. Taking never goes below 0.
+           Or wipe them completely with <b>Take ALL their chips</b> &mdash; that sets their
+           saved balance to exactly 0. Pick yourself in the list to do it to your own chips.</p>
+        <p>Best when they are not playing right now. If that player is online right now,
+           their game may save over it when they next save &mdash; they should refresh the
+           page to see their new balance. They will also see it next time they sign in.</p>
         <div class="admin-row">
           <select class="admin-select" id="adminPlayerSelect" aria-label="Pick a player"></select>
           <button class="admin-small-btn" id="adminPlayerRefresh" type="button">Refresh list</button>
         </div>
         <div class="admin-row">
-          <input class="admin-input" id="adminPlayerAmt" type="number" inputmode="numeric"
-                 placeholder="Amount" aria-label="Chips to give the player">
+          <input class="admin-input" id="adminPlayerAmt" type="number" inputmode="numeric" min="1"
+                 placeholder="Amount" aria-label="Chips to give or take from the player">
           <button class="btn green" id="adminPlayerBtn" type="button">Send chips</button>
+          <button class="btn red" id="adminPlayerTakeBtn" type="button">Take chips</button>
+        </div>
+        <div class="admin-danger-note">
+          <div class="admin-row" style="margin:0">
+            <button class="btn red admin-wipe-btn" id="adminPlayerWipeBtn" type="button">Take ALL their chips &mdash; set to 0</button>
+          </div>
+        </div>
+        <div class="admin-confirm" id="adminPlayerConfirm" hidden>
+          <p id="adminPlayerConfirmText"></p>
+          <div class="admin-row" style="margin:0">
+            <button class="btn red" id="adminPlayerConfirmYes" type="button">Yes, do it</button>
+            <button class="admin-small-btn" id="adminPlayerConfirmNo" type="button">Cancel</button>
+          </div>
         </div>
         <p class="admin-msg" id="adminPlayerMsg" aria-live="polite"></p>
       </div>
@@ -4899,6 +4928,7 @@
       $("adminCodeInput").value = "";
       adminMsg("adminLockMsg", "");
     }else{
+      hideAdminPlayerConfirm(); /* no stale take/wipe confirm */
       renderAdminPlayers();
       renderAdminGiftList();
       renderAdminChances();
@@ -4979,7 +5009,7 @@
     });
   });
 
-  /* ----- give chips to another player ----- */
+  /* ----- give / take / wipe chips for a player ----- */
   function renderAdminPlayers(){
     var sel = $("adminPlayerSelect");
     var current = sel.value;
@@ -4995,8 +5025,181 @@
     }).join("");
     if(current) sel.value = current;
   }
+  var adminPendingTake = null;
+  function hideAdminPlayerConfirm(){
+    adminPendingTake = null;
+    $("adminPlayerConfirm").hidden = true;
+  }
+  function setAdminPlayerBusy(busy){
+    $("adminPlayerBtn").disabled = busy;
+    $("adminPlayerTakeBtn").disabled = busy;
+    $("adminPlayerWipeBtn").disabled = busy;
+    $("adminPlayerConfirmYes").disabled = busy;
+  }
+  function selectedAdminPlayer(){
+    var id = $("adminPlayerSelect").value;
+    var row = null;
+    boardRows.forEach(function(r){ if(String(r.id) === String(id)) row = r; });
+    return { id: id, row: row,
+      name: row ? (row.display_name || "Player") : "that player",
+      isSelf: !!(row && row.user_id === player.userId) };
+  }
+  function adminPlayerAmount(){
+    return Math.round(parseInt($("adminPlayerAmt").value, 10));
+  }
+  /* mode: "give" adds amount, "take" subtracts amount (floor 0),
+     "wipe" sets the saved balance to exactly 0. Works for any
+     leaderboard player, including the owner picking himself.
+     Success is only shown after Supabase returns the updated row;
+     any failure shows the exact error. */
+  function adminAdjustPlayer(mode, amount){
+    var sel = selectedAdminPlayer();
+    if(!sel.id || !sel.row){
+      adminMsg("adminPlayerMsg",
+        "Pick a player first. If the list is empty, tap Refresh list.");
+      return;
+    }
+    if(mode !== "wipe" && (!isFinite(amount) || amount <= 0)){
+      adminMsg("adminPlayerMsg",
+        "Type an amount first — like 5000. Use Take chips to take chips away.");
+      return;
+    }
+    /* Giving to yourself keeps the instant local path. */
+    if(mode === "give" && sel.isSelf){
+      adminGiveSelf(amount);
+      adminMsg("adminPlayerMsg",
+        "That's you — chips added to your balance above.", true);
+      return;
+    }
+    setAdminPlayerBusy(true);
+    adminMsg("adminPlayerMsg",
+      mode === "wipe" ? "Taking all of " + sel.name + "'s chips…"
+      : mode === "take" ? "Taking chips from " + sel.name + "…"
+      : "Sending…", true);
+    /* If this is the owner himself, let any in-flight auto-save
+       finish first and cancel the pending one, so an old balance
+       can't save back over the take/wipe. */
+    var ready = Promise.resolve();
+    if(sel.isSelf){
+      clearTimeout(cloudSaveTimer);
+      ready = new Promise(function(resolve){
+        var tries = 0;
+        (function check(){
+          if(!cloudSaving || tries++ > 40) resolve();
+          else setTimeout(check, 200);
+        })();
+      });
+    }
+    ready.then(function(){
+      /* Fresh copy of their row, so we change their real balance. */
+      return supabaseRest("leaderboard_entries?select=*&id=eq." +
+                   encodeURIComponent(sel.id), "GET");
+    })
+    .then(function(rows){
+      var fresh = rows && rows[0];
+      if(!fresh) throw new Error("That player's save could not be found.");
+      var oldBal = Math.max(0, Math.round(fresh.money || 0));
+      var newBal = mode === "wipe" ? 0
+        : mode === "take" ? Math.max(0, oldBal - amount)
+        : oldBal + amount;
+      var data = fresh.data || {};
+      data.balance = newBal;
+      return supabaseRest("leaderboard_entries?id=eq." +
+                          encodeURIComponent(sel.id), "PATCH",
+        { money: newBal, data: data, updated_at: new Date().toISOString() },
+        "return=representation")
+      .then(function(updated){
+        if(!updated || !updated.length){
+          throw new Error("Supabase accepted the request but updated no row " +
+            "(row-level security blocked it), so nothing changed.");
+        }
+        if(Math.round(updated[0].money || 0) !== newBal){
+          throw new Error("Supabase returned a balance of " +
+            fmt(updated[0].money || 0) + " chips instead of " + fmt(newBal) +
+            ", so this may not have gone through. Tap Refresh list to check.");
+        }
+        return { name: fresh.display_name || sel.name,
+                 oldBal: oldBal, newBal: newBal };
+      });
+    })
+    .then(function(res){
+      if(sel.isSelf){
+        balance = res.newBal;
+        updateBank(); /* saves the new balance on this device + cloud */
+      }
+      setAdminPlayerBusy(false);
+      if(mode === "wipe"){
+        adminMsg("adminPlayerMsg",
+          "Done — took all " + fmt(res.oldBal) + " chips from " + res.name +
+          (sel.isSelf ? " (you)" : "") +
+          ". Their saved balance is now 0 chips." +
+          (sel.isSelf ? "" :
+            " If they are online right now, tell them to refresh so their game doesn't save over it."),
+          true);
+        sndLose();
+      }else if(mode === "take"){
+        adminMsg("adminPlayerMsg",
+          "Done — took " + fmt(res.oldBal - res.newBal) + " chips from " + res.name +
+          (sel.isSelf ? " (you)" : "") +
+          ". Their saved balance is now " + fmt(res.newBal) + " chips." +
+          (sel.isSelf ? "" :
+            " If they are online right now, tell them to refresh so their game doesn't save over it."),
+          true);
+        sndLose();
+      }else{
+        adminMsg("adminPlayerMsg",
+          "Sent " + fmt(amount) + " chips to " + res.name +
+          ". Their saved balance is now " + fmt(res.newBal) + " chips.", true);
+        sndWin(false); confetti();
+      }
+      return fetchBoard();
+    })
+    .then(function(){ renderAdminPlayers(); })
+    .catch(function(err){
+      setAdminPlayerBusy(false);
+      adminMsg("adminPlayerMsg",
+        (mode === "wipe" ? "Could not take all of " + sel.name + "'s chips: "
+         : mode === "take" ? "Could not take chips from " + sel.name + ": "
+         : "Could not send: ") +
+        (err && err.message ? err.message : err));
+      sndLose();
+    });
+  }
+  /* Taking chips asks first, naming the player, so it can't be
+     tapped by accident. The ask is in-page UI in the panel. */
+  function askAdminTake(mode){
+    var sel = selectedAdminPlayer();
+    if(!sel.id || !sel.row){
+      adminMsg("adminPlayerMsg",
+        "Pick a player first. If the list is empty, tap Refresh list.");
+      return;
+    }
+    var amount = adminPlayerAmount();
+    if(mode === "take" && (!isFinite(amount) || amount <= 0)){
+      adminMsg("adminPlayerMsg",
+        "Type how many chips to take first — like 5000.");
+      return;
+    }
+    var shownBal = sel.isSelf ? balance : Math.max(0, Math.round(sel.row.money || 0));
+    adminPendingTake = { mode: mode, id: sel.id, amount: amount };
+    $("adminPlayerConfirmText").innerHTML = mode === "wipe"
+      ? "Take <b>ALL chips</b> from <b>" + esc(sel.name) +
+        (sel.isSelf ? " (you)" : "") + "</b> and set them to <b>0</b>? " +
+        "They have about " + fmt(shownBal) + " chips saved — all of it will be gone completely."
+      : "Take <b>" + fmt(amount) + " chips</b> from <b>" + esc(sel.name) +
+        (sel.isSelf ? " (you)" : "") + "</b>? " +
+        "They have about " + fmt(shownBal) + " chips saved, so they would be left with about " +
+        fmt(Math.max(0, shownBal - amount)) + " chips.";
+    $("adminPlayerConfirmYes").textContent = mode === "wipe"
+      ? "Yes, wipe to 0" : "Yes, take " + fmt(amount) + " chips";
+    $("adminPlayerConfirm").hidden = false;
+    adminMsg("adminPlayerMsg", "");
+    sndClick();
+    $("adminPlayerConfirmNo").focus();
+  }
   $("adminPlayerRefresh").addEventListener("click", function(){
     sndClick();
+    hideAdminPlayerConfirm();
     adminMsg("adminPlayerMsg", "Refreshing player list…", true);
     fetchBoard().then(function(){
       renderAdminPlayers();
@@ -5004,65 +5207,37 @@
     });
   });
   $("adminPlayerBtn").addEventListener("click", function(){
-    var id = $("adminPlayerSelect").value;
-    var amount = Math.round(parseInt($("adminPlayerAmt").value, 10));
-    if(!id){
-      adminMsg("adminPlayerMsg",
-        "Pick a player first. If the list is empty, tap Refresh list.");
-      return;
-    }
-    if(!isFinite(amount) || amount === 0){
-      adminMsg("adminPlayerMsg", "Type an amount first — like 5000.");
-      return;
-    }
-    var row = null;
-    boardRows.forEach(function(r){ if(String(r.id) === String(id)) row = r; });
-    if(row && row.user_id === player.userId){
-      adminGiveSelf(amount);
-      adminMsg("adminPlayerMsg",
-        "That's you — chips added to your balance above.", true);
-      return;
-    }
-    var btn = $("adminPlayerBtn");
-    btn.disabled = true;
-    adminMsg("adminPlayerMsg", "Sending…", true);
-    /* Fresh copy of their row, so we add to their real balance. */
-    supabaseRest("leaderboard_entries?select=*&id=eq." +
-                 encodeURIComponent(id), "GET")
-    .then(function(rows){
-      var fresh = rows && rows[0];
-      if(!fresh) throw new Error("That player's save could not be found.");
-      var newBal = Math.max(0, Math.round(fresh.money || 0) + amount);
-      var data = fresh.data || {};
-      data.balance = newBal;
-      return supabaseRest("leaderboard_entries?id=eq." +
-                          encodeURIComponent(id), "PATCH",
-        { money: newBal, data: data, updated_at: new Date().toISOString() },
-        "return=representation")
-      .then(function(updated){
-        if(!updated || !updated.length){
-          throw new Error("Supabase accepted the request but updated no row " +
-            "(row-level security blocked it), so the gift did not go through.");
-        }
-        return { name: fresh.display_name || "Player", newBal: newBal };
-      });
-    })
-    .then(function(res){
-      btn.disabled = false;
-      adminMsg("adminPlayerMsg",
-        "Sent " + fmt(amount) + " chips to " + res.name +
-        ". Their saved balance is now " + fmt(res.newBal) + " chips.", true);
-      sndWin(false); confetti();
-      return fetchBoard();
-    })
-    .then(function(){ renderAdminPlayers(); })
-    .catch(function(err){
-      btn.disabled = false;
-      adminMsg("adminPlayerMsg",
-        "Could not send: " + (err && err.message ? err.message : err));
-      sndLose();
-    });
+    hideAdminPlayerConfirm();
+    adminAdjustPlayer("give", adminPlayerAmount());
   });
+  $("adminPlayerTakeBtn").addEventListener("click", function(){
+    askAdminTake("take");
+  });
+  $("adminPlayerWipeBtn").addEventListener("click", function(){
+    askAdminTake("wipe");
+  });
+  $("adminPlayerConfirmYes").addEventListener("click", function(){
+    if(!adminPendingTake) return;
+    var pending = adminPendingTake;
+    /* The pick must not have changed since the confirm was shown. */
+    if(String($("adminPlayerSelect").value) !== String(pending.id)){
+      hideAdminPlayerConfirm();
+      adminMsg("adminPlayerMsg",
+        "The player pick changed, so nothing was taken. Pick the player and try again.");
+      return;
+    }
+    hideAdminPlayerConfirm();
+    adminAdjustPlayer(pending.mode, pending.amount);
+  });
+  $("adminPlayerConfirmNo").addEventListener("click", function(){
+    hideAdminPlayerConfirm();
+    sndClick();
+    adminMsg("adminPlayerMsg", "Cancelled — no chips were taken.", true);
+  });
+  /* Changing the player or amount cancels a showing confirm, so
+     the name in the confirm always matches who gets changed. */
+  $("adminPlayerSelect").addEventListener("change", hideAdminPlayerConfirm);
+  $("adminPlayerAmt").addEventListener("input", hideAdminPlayerConfirm);
 
   /* ----- gift codes ----- */
   /* Redeem tries the Supabase redeem_gift_code function first (codes
