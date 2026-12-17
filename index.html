@@ -999,7 +999,7 @@
   <!-- PLINKO -->
   <section class="panel" id="panel-plinko" hidden>
     <h2>Plinko</h2>
-    <p class="how">Drop the ball and watch it bounce. The edge slots pay &times;10!</p>
+    <p class="how">Drop the ball and watch it bounce. The edge slots pay &times;10! One ball at a time &mdash; wait for it to land before dropping again.</p>
     <div class="plinko-board"><canvas id="plinkoCanvas" width="720" height="840"></canvas></div>
     <div class="msg" id="msg-plinko" aria-live="polite">Drop a ball!</div>
     <div class="controls"><button class="btn red big" id="dropPlinko">Drop ball</button></div>
@@ -1245,7 +1245,7 @@
     </div>
   </section>
 
-  <footer>Fake chips only &mdash; nothing here is real money. Claim your daily bonus, work a job, chase the hourly special deal, level up, and unlock every badge. Out of chips? Collect your job pay.<br><span class="version-stamp">v2026-12-17.3</span></footer>
+  <footer>Fake chips only &mdash; nothing here is real money. Claim your daily bonus, work a job, chase the hourly special deal, level up, and unlock every badge. Out of chips? Collect your job pay.<br><span class="version-stamp">v2026-12-17.4</span></footer>
 </div>
 <div class="sheet-overlay" id="sheetOverlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -2497,9 +2497,10 @@
 
   var slotsBusy = false;
   $("spinSlots").addEventListener("click", function(){
-    if(slotsBusy) return;
-    var bet = placeBet("msg-slots"); if(!bet) return;
+    if(slotsBusy || this.disabled) return;
     slotsBusy = true; this.disabled = true;
+    var bet = placeBet("msg-slots");
+    if(!bet){ slotsBusy = false; this.disabled = false; return; }
     setMsg("msg-slots", "Spinning…");
     var finals = [pickSymbol(), pickSymbol(), pickSymbol()];
     var self = this;
@@ -2567,9 +2568,10 @@
     this.querySelectorAll(".choice").forEach(function(x){ x.setAttribute("aria-pressed", x===b ? "true":"false"); });
   });
   $("spinRoulette").addEventListener("click", function(){
-    if(rouletteBusy) return;
-    var bet = placeBet("msg-roulette"); if(!bet) return;
+    if(rouletteBusy || this.disabled) return;
     rouletteBusy = true; this.disabled = true;
+    var bet = placeBet("msg-roulette");
+    if(!bet){ rouletteBusy = false; this.disabled = false; return; }
     setMsg("msg-roulette", "No more bets… spinning!");
     var idx = rand(37), n = R_ORDER[idx], self = this;
     spinWheelTo($("rouletteSvg"), idx, 37, rouletteState);
@@ -2661,7 +2663,7 @@
   }
   $("standBtn").addEventListener("click", function(){ if(handLive) dealerPlay(); });
   $("doubleBtn").addEventListener("click", function(){
-    if(!handLive || balance < handBet) return;
+    if(!handLive || player.length !== 2 || balance < handBet) return;
     trackWager(handBet);
     balance -= handBet; handBet *= 2; updateBank();
     player.push(deck.pop()); renderHands(true);
@@ -2707,12 +2709,21 @@
     }
   }
   drawPlinko(null, -1);
+  /* One ball at a time: the button locks BEFORE the bet is taken and stays
+     locked through the drop plus a short cooldown, so spam-clicking, holding
+     Enter/Space, or double-tapping can never start a second ball, charge
+     twice, or pay twice. Each ball settles exactly once. */
+  $("dropPlinko").addEventListener("keydown", function(e){
+    if(e.repeat) e.preventDefault(); /* holding the key down does nothing */
+  });
   $("dropPlinko").addEventListener("click", function(){
-    if(plinkoBusy) return;
-    var bet = placeBet("msg-plinko"); if(!bet) return;
-    plinkoBusy = true; this.disabled = true;
+    if(plinkoBusy || this.disabled) return;
+    plinkoBusy = true; this.disabled = true; /* lock first, then charge once */
+    this.textContent = "Ball dropping…";
+    var bet = placeBet("msg-plinko");
+    if(!bet){ plinkoBusy = false; this.disabled = false; this.textContent = "Drop ball"; return; }
     setMsg("msg-plinko", "Ball dropping…");
-    var self = this, cx = 180;
+    var self = this, cx = 180, settled = false;
     var points = [{x:cx, y:22}];
     var x = cx, rights = 0;
     for(var r=0;r<8;r++){
@@ -2723,7 +2734,23 @@
     }
     points.push({x:x, y:352});
     var seg = 0, start = null, SEG_MS = 230;
+    function settlePlinko(){
+      if(settled) return; /* pay this ball exactly once, never twice */
+      settled = true;
+      clearTimeout(safety);
+      drawPlinko({x:x,y:352}, rights);
+      var m = PLINKO_MULT[rights];
+      award(bet, m, "msg-plinko", m>=3 ? "Edge slot! ×"+m+"!" : "Landed on ×"+m+".");
+      self.textContent = "Wait…";
+      setTimeout(function(){ /* short cooldown before the next drop */
+        plinkoBusy = false; self.disabled = false; self.textContent = "Drop ball";
+      }, 700);
+    }
+    /* If the tab is hidden and animation frames stall, still land + pay the
+       ball once instead of leaving the button locked forever. */
+    var safety = setTimeout(settlePlinko, 5000);
     function frame(ts){
+      if(settled) return;
       if(!start) start = ts;
       var t = Math.min(1, (ts-start)/SEG_MS);
       var a = points[seg], b = points[seg+1];
@@ -2733,13 +2760,7 @@
       if(t >= 1){
         beep(900+seg*60,.05,0,"triangle");
         seg++; start = null;
-        if(seg >= points.length-1){
-          drawPlinko({x:x,y:352}, rights);
-          plinkoBusy = false; self.disabled = false;
-          var m = PLINKO_MULT[rights];
-          award(bet, m, "msg-plinko", m>=3 ? "Edge slot! ×"+m+"!" : "Landed on ×"+m+".");
-          return;
-        }
+        if(seg >= points.length-1){ settlePlinko(); return; }
       }
       requestAnimationFrame(frame);
     }
@@ -2764,9 +2785,10 @@
   })();
   var wheelState = {rot:0}, wheelBusy = false;
   $("spinWheel").addEventListener("click", function(){
-    if(wheelBusy) return;
-    var bet = placeBet("msg-wheel"); if(!bet) return;
+    if(wheelBusy || this.disabled) return;
     wheelBusy = true; this.disabled = true;
+    var bet = placeBet("msg-wheel");
+    if(!bet){ wheelBusy = false; this.disabled = false; return; }
     setMsg("msg-wheel", "Round and round it goes…");
     var idx = rand(WHEEL_MULT.length), self = this;
     spinWheelTo($("prizeSvg"), idx, WHEEL_MULT.length, wheelState);
@@ -2794,9 +2816,10 @@
     this.querySelectorAll(".choice").forEach(function(x){ x.setAttribute("aria-pressed", x===b ? "true":"false"); });
   });
   $("rollDice").addEventListener("click", function(){
-    if(diceBusy) return;
-    var bet = placeBet("msg-dice"); if(!bet) return;
+    if(diceBusy || this.disabled) return;
     diceBusy = true; this.disabled = true;
+    var bet = placeBet("msg-dice");
+    if(!bet){ diceBusy = false; this.disabled = false; return; }
     setMsg("msg-dice", "Rolling…");
     var d0 = $("die0"), d1 = $("die1"), self = this;
     d0.classList.add("rolling"); d1.classList.add("rolling");
@@ -3140,9 +3163,10 @@
   function bacVal(c){ return c.r >= 10 ? 0 : c.r; }
   function bacTotal(hand){ return hand.reduce(function(a,c){ return a + bacVal(c); }, 0) % 10; }
   $("bacDeal").addEventListener("click", function(){
-    if(bacBusy) return;
-    var bet = placeBet("msg-baccarat"); if(!bet) return;
+    if(bacBusy || this.disabled) return;
     bacBusy = true; this.disabled = true;
+    var bet = placeBet("msg-baccarat");
+    if(!bet){ bacBusy = false; this.disabled = false; return; }
     var d = freshDeck(), P = [d.pop(), d.pop()], B = [d.pop(), d.pop()];
     var pT = bacTotal(P), bT = bacTotal(B), pThird = null;
     if(pT < 8 && bT < 8){
@@ -3186,12 +3210,13 @@
     this.querySelectorAll(".choice").forEach(function(x){ x.setAttribute("aria-pressed", x===b ? "true":"false"); });
   });
   $("crapsRoll").addEventListener("click", function(){
-    if(crapsBusy) return;
+    if(crapsBusy || this.disabled) return;
+    crapsBusy = true; this.disabled = true;
     if(!crapsPoint){
-      var bet = placeBet("msg-craps"); if(!bet) return;
+      var bet = placeBet("msg-craps");
+      if(!bet){ crapsBusy = false; this.disabled = false; return; }
       crapsStake = bet;
     }
-    crapsBusy = true; this.disabled = true;
     setMsg("msg-craps", "Rolling…");
     var d0 = $("crapsDie0"), d1 = $("crapsDie1"), self = this;
     d0.classList.add("rolling"); d1.classList.add("rolling");
@@ -3272,10 +3297,11 @@
     setMsg("msg-keno", "Pick 5 numbers!");
   });
   $("kenoDraw").addEventListener("click", function(){
-    if(kenoBusy) return;
+    if(kenoBusy || this.disabled) return;
     if(kenoCount() !== 5){ setMsg("msg-keno", "Pick 5 numbers first!", "lose"); sndLose(); return; }
-    var bet = placeBet("msg-keno"); if(!bet) return;
     kenoBusy = true; this.disabled = true;
+    var bet = placeBet("msg-keno");
+    if(!bet){ kenoBusy = false; this.disabled = false; return; }
     var pool = [], drawnList = [], drawn = {}, hits = {};
     for(var n=1;n<=40;n++) pool.push(n);
     for(var i=0;i<10;i++) drawnList.push(pool.splice(rand(pool.length),1)[0]);
@@ -3318,6 +3344,7 @@
     }).join("");
   }
   function scratchFinish(){
+    if(!scratchCard) return; /* settle each card exactly once */
     var counts = {};
     scratchCard.forEach(function(t){ counts[t.sym.ch] = (counts[t.sym.ch]||0) + 1; });
     var winSym = null;
@@ -3338,7 +3365,8 @@
     else setMsg("msg-scratch", "Scratched " + scratchOpen + " of 9…");
   });
   $("scratchAll").addEventListener("click", function(){
-    if(!scratchCard) return;
+    if(!scratchCard || this.disabled) return;
+    this.disabled = true; /* lock now so spam can't queue extra finishes */
     scratchCard.forEach(function(t){ t.open = true; });
     scratchOpen = 9; scratchRender(); sndClick();
     setTimeout(scratchFinish, 450);
@@ -3379,9 +3407,10 @@
     this.querySelectorAll(".choice").forEach(function(x){ x.setAttribute("aria-pressed", x===b ? "true":"false"); });
   });
   $("coinFlip").addEventListener("click", function(){
-    if(coinBusy) return;
-    var bet = placeBet("msg-coin"); if(!bet) return;
+    if(coinBusy || this.disabled) return;
     coinBusy = true; this.disabled = true;
+    var bet = placeBet("msg-coin");
+    if(!bet){ coinBusy = false; this.disabled = false; return; }
     setMsg("msg-coin", "Flipping…");
     var coin = $("coinEl"), self = this;
     coin.classList.remove("flipping");
@@ -3599,7 +3628,7 @@
   });
 
   /* ================= BINGO ================= */
-  var bingo = {live:false, bet:0, card:[], drawn:{}, count:0, auto:0};
+  var bingo = {live:false, bet:0, card:[], drawn:{}, count:0, auto:0, autoRunning:false};
   function bingoRender(){
     var html = "BINGO".split("").map(function(l){ return '<div class="bingo-head">'+l+'</div>'; }).join("");
     for(var r=0;r<5;r++) for(var c=0;c<5;c++){
@@ -3610,8 +3639,8 @@
     $("bingoGrid").innerHTML = html;
     $("bingoCount").textContent = bingo.count;
     $("bingoBuy").disabled = bingo.live;
-    $("bingoDraw").disabled = !bingo.live;
-    $("bingoAuto").disabled = !bingo.live;
+    $("bingoDraw").disabled = !bingo.live || bingo.autoRunning;
+    $("bingoAuto").disabled = !bingo.live || bingo.autoRunning;
   }
   function bingoHasLine(){
     var marked = function(i){ return bingo.card[i] === 0 || bingo.drawn[bingo.card[i]]; };
@@ -3629,13 +3658,13 @@
     var letter = "BINGO"[Math.floor((n-1)/15)];
     beep(600 + (n%12)*40,.07,0,"triangle");
     if(bingoHasLine()){
-      bingo.live = false;
+      bingo.live = false; bingo.autoRunning = false;
       clearInterval(bingo.auto);
       bingoRender();
       var mult = bingo.count <= 12 ? 50 : bingo.count <= 18 ? 15 : bingo.count <= 25 ? 6 : bingo.count <= 32 ? 3 : 1.5;
       award(bingo.bet, mult, "msg-bingo", "BINGO! Line in " + bingo.count + " balls!");
     } else if(bingo.count >= 40){
-      bingo.live = false;
+      bingo.live = false; bingo.autoRunning = false;
       clearInterval(bingo.auto);
       bingoRender();
       award(bingo.bet, 0, "msg-bingo", "40 balls and no line. Buy another card?");
@@ -3659,7 +3688,8 @@
   });
   $("bingoDraw").addEventListener("click", bingoDrawOne);
   $("bingoAuto").addEventListener("click", function(){
-    if(!bingo.live) return;
+    if(!bingo.live || bingo.autoRunning || this.disabled) return;
+    bingo.autoRunning = true; /* one auto-draw timer only, however hard you spam */
     this.disabled = true; $("bingoDraw").disabled = true;
     bingo.auto = setInterval(bingoDrawOne, 420);
   });
@@ -3721,9 +3751,10 @@
     this.querySelectorAll(".choice").forEach(function(x){ x.setAttribute("aria-pressed", x===b ? "true":"false"); });
   });
   $("sicRoll").addEventListener("click", function(){
-    if(sicBusy) return;
-    var bet = placeBet("msg-sicbo"); if(!bet) return;
+    if(sicBusy || this.disabled) return;
     sicBusy = true; this.disabled = true;
+    var bet = placeBet("msg-sicbo");
+    if(!bet){ sicBusy = false; this.disabled = false; return; }
     setMsg("msg-sicbo", "Rolling…");
     var dice = [$("sicDie0"),$("sicDie1"),$("sicDie2")], self = this;
     dice.forEach(function(d){ d.classList.add("rolling"); });
